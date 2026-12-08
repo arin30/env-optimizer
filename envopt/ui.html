@@ -75,6 +75,8 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: 
 #map .parcel.hot { stroke-width: 2; }
 #map .sel-ring { fill: var(--stamp-wash); stroke: var(--stamp); stroke-width: 2.5; pointer-events: none; }
 #map .hot-ring { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+#map .work-ring { fill: rgba(255, 255, 255, .35); stroke: var(--ink); stroke-width: 2.5; stroke-dasharray: 6 4; pointer-events: none; animation: march .8s linear infinite; }
+@keyframes march { to { stroke-dashoffset: -10; } }
 #map text { font-family: var(--sans); fill: var(--ink); pointer-events: none; }
 #map .code { font-size: 10.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
 #map .pname { font-size: 12px; font-weight: 600; }
@@ -93,6 +95,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: 
 .map-empty h2 { font-size: 17px; color: var(--ink); margin: 0 0 6px; }
 .survey { width: min(380px, 80%); margin: 18px auto 0; }
 .track { height: 6px; background: var(--film); border: 1px solid var(--rule-strong); }
+.track { overflow: hidden; }
 .track i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform .25s ease-out; }
 .survey p { font-size: 12.5px; margin: 8px 0 0; color: var(--ink-2); }
 .skeleton { position: absolute; inset: 0; background:
@@ -124,6 +127,19 @@ aside { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .sw.cleared { background: var(--sheet); border-style: dotted; }
 .selbox { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ink); display: grid; gap: 10px; }
 .selbox > * { min-width: 0; }
+.selbox.running > .line, .selbox.running > #clearBtn, .selbox.running > .confirm { display: none; }
+.job { display: grid; gap: 8px; }
+.job .line { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 13.5px; }
+.job .line span { color: var(--ink-2); white-space: nowrap; }
+.job .track i, .now .track i { width: 100%; transform-origin: left; transform: scaleX(0); transition: transform .3s ease-out; }
+.track.thin { height: 4px; }
+.now { display: grid; gap: 5px; padding: 10px 12px; border: 1px solid var(--rule-strong); background: #fff; font-size: 13px; }
+.now code { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); font-size: 12px; }
+.now-meta { font-size: 12.5px; color: var(--ink-2); }
+.now-meta.warn { color: var(--fault); }
+.track.busy i { width: 30%; transform: none; transition: none; animation: sweep 1.3s ease-in-out infinite; }
+@keyframes sweep { from { transform: translateX(-100%); } to { transform: translateX(340%); } }
+.job-sum { margin: 0; font-size: 12.5px; color: var(--ink-2); }
 .selbox .line { display: flex; justify-content: space-between; align-items: baseline; }
 .confirm { display: none; border: 1px solid var(--rule-strong); background: #fff; padding: 12px; font-size: 13px; }
 .confirm.open { display: block; }
@@ -138,6 +154,7 @@ aside { display: grid; gap: 16px; align-content: start; min-width: 0; }
 .log { max-height: 220px; overflow: auto; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
 .log li { padding: 2px 0; white-space: pre-wrap; word-break: break-all; }
 .log li.cmd { color: var(--ink); }
+.log li.fail { color: var(--fault); }
 details summary { cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 6px; }
 details summary::-webkit-details-marker { display: none; }
 details summary::before { content: ""; width: 12px; height: 12px; background: currentColor; transform: rotate(-90deg); transition: transform .15s ease-out;
@@ -193,7 +210,7 @@ input[type="checkbox"]:disabled { cursor: default; }
   .titleblock { flex-wrap: wrap; } .titleblock div { flex: 1 0 33%; border-bottom: 1px solid var(--rule); }
   .reg-head h2 { width: 100%; }
 }
-@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .track.busy i { width: 100%; opacity: .35; } }
 </style>
 </head>
 <body>
@@ -234,7 +251,18 @@ input[type="checkbox"]:disabled { cursor: default; }
       <div class="total"><strong id="reclaim">—</strong><span>reclaimable</span></div>
       <p class="sub" id="reclaimSub">Measured across everything envopt found.</p>
       <dl class="ledger" id="ledger"></dl>
-      <div class="selbox">
+      <div class="selbox" id="selbox">
+        <div class="job" id="job" hidden>
+          <div class="line"><strong id="jobTitle"></strong><span id="jobBytes"></span></div>
+          <div class="track" aria-hidden="true"><i id="jobBar"></i></div>
+          <div class="now" id="jobNowBox">
+            <span id="jobNow"></span>
+            <code id="jobPath"></code>
+            <div class="track thin" id="itemTrack" aria-hidden="true"><i id="itemBar"></i></div>
+            <span class="now-meta" id="jobItem" aria-live="off"></span>
+          </div>
+          <p class="job-sum" id="jobSum" role="status"></p>
+        </div>
         <div class="line"><span id="selCount">Nothing selected</span><strong id="selSize"></strong></div>
         <button class="btn primary" id="clearBtn" disabled>Clear selected</button>
         <div class="confirm" id="confirm" role="region" aria-label="Confirm removal">
@@ -294,18 +322,21 @@ token = token || sessionStorage.getItem("envopt-token") || "";
 
 const FAMILY = {
   python: "py", "conda-env": "py", "conda-pkgs": "py", uv: "py", pip: "py", "poetry-artifacts": "py", "poetry-cache": "py", venv: "py",
-  node: "js", npm: "js", yarn: "js", pnpm: "js", bun: "js", deno: "js", node_modules: "js",
+  huggingface: "py", "torch-hub": "py",
+  node: "js", npm: "js", yarn: "js", "yarn-berry": "js", pnpm: "js", bun: "js", deno: "js", node_modules: "js",
+  playwright: "js", puppeteer: "js", cypress: "js", electron: "js", "node-gyp": "js",
   go: "go", "go-mod": "go", "go-build": "go",
-  rust: "rs", "cargo-registry": "rs", "cargo-git": "rs", "cargo-target": "rs",
-  "dotnet-sdk": "jv", nuget: "jv", maven: "jv", gradle: "jv",
+  rust: "rs", "cargo-registry": "rs", "cargo-git": "rs", "cargo-target": "rs", "rustup-downloads": "rs",
+  "dotnet-sdk": "jv", nuget: "jv", "nuget-http": "jv", maven: "jv", gradle: "jv", "gradle-wrapper": "jv",
+  java: "jv", coursier: "jv", ivy: "jv",
 };
-const FAMILIES = [["py", "Python"], ["js", "JavaScript"], ["go", "Go"], ["rs", "Rust"], ["jv", ".NET & JVM"], ["ot", "Other"]];
+const FAMILIES = [["py", "Python"], ["js", "JavaScript"], ["go", "Go"], ["rs", "Rust"], ["jv", ".NET & JVM"], ["ot", "Mobile & other"]];
 const FAMNAME = Object.fromEntries(FAMILIES);
 const STATUS = {
   orphan: ["Leftover", "hatch"], redundant: ["Redundant", "hatch"], stale: ["Idle project", "hatch"],
   overlap: ["Overlaps", "dash"], ok: ["In use", "keep"], system: ["System", "keep"],
 };
-const COMMAND = /^(uv|conda|nvm|fnm|pyenv|rustup|dotnet-core-uninstall|scoop|mise|asdf) /;
+const COMMAND = /^(uv|conda|nvm|fnm|pyenv|rustup|dotnet-core-uninstall|scoop|mise|asdf|sdk|sdkmanager|rbenv|rvm) /;
 function statusOf(it) {
   if (it.kind === "cache" && it.status === "ok") return ["Re-downloadable", "open"];
   return STATUS[it.status] || [it.status, "keep"];
@@ -313,6 +344,7 @@ function statusOf(it) {
 
 let S = null;                 // last state from the server
 const selected = new Set();
+let clockSkew = 0, lastBytes = -1, lastBytesAt = 0;
 let scale = null, tab = "all", sortKey = "size", sortDir = -1, hotId = null, pollTimer = null, lastSig = "";
 
 function human(n) {
@@ -331,7 +363,8 @@ function parent(p) { const a = p.split(/[\\/]/).filter(Boolean); return a[a.leng
 
 function fam(it) { return FAMILY[it.tool] || "ot"; }
 function title(it) {
-  const T = { python: "Python", node: "Node.js", go: "Go", rust: "Rust", "dotnet-sdk": ".NET SDK" };
+  const T = { python: "Python", node: "Node.js", go: "Go", rust: "Rust", "dotnet-sdk": ".NET SDK", java: "JDK", ruby: "Ruby",
+    "android-ndk": "Android NDK", "android-build-tools": "Android build-tools", "android-image": "Android image" };
   if (it.kind === "runtime") return it.version ? `${T[it.tool] || it.tool} ${it.version}` : `${T[it.tool] || it.tool} remains`;
   if (it.kind === "env") return `conda env ${base(it.path)}`;
   if (it.kind === "cache") return `${it.tool} cache`;
@@ -463,7 +496,14 @@ function paintRings() {
   const rings = $("map").querySelector("#rings");
   if (!rings) return;
   rings.replaceChildren();
-  for (const id of selected) {
+  const job = S && S.phase === "clean" && S.job;
+  const ringIds = job ? job.ids.filter((id) => !S.items[id].cleared && !S.items[id].failed && id !== job.current) : selected;
+  if (job && job.current !== null) {
+    const r = rectOf(job.current);
+    if (r) el("rect", { class: "work-ring", x: +r.getAttribute("x") + 1.5, y: +r.getAttribute("y") + 1.5,
+      width: Math.max(0, r.getAttribute("width") - 3), height: Math.max(0, r.getAttribute("height") - 3) }, rings);
+  }
+  for (const id of ringIds) {
     const r = rectOf(id); if (!r) continue;
     el("rect", { class: "sel-ring", x: +r.getAttribute("x") + 1.5, y: +r.getAttribute("y") + 1.5,
       width: Math.max(0, r.getAttribute("width") - 3), height: Math.max(0, r.getAttribute("height") - 3) }, rings);
@@ -590,7 +630,9 @@ function drawRows() {
     tr.dataset.id = it.id;
     if (it.cleared) tr.classList.add("cleared");
     const [label, sw] = statusOf(it);
-    const st = it.failed ? `<span class="status fault">Removal failed</span>` : it.cleared ? `<span class="status"><span class="sw cleared"></span>Cleared</span>` :
+    const job = S.phase === "clean" && S.job;
+    const inJob = job && job.ids.includes(it.id) && !it.cleared && !it.failed;
+    const st = inJob ? `<span class="status"><span class="sw sel"></span>${job.current === it.id ? "Clearing…" : "Queued"}</span>` : it.failed ? `<span class="status fault">Removal failed</span>` : it.cleared ? `<span class="status"><span class="sw cleared"></span>Cleared</span>` :
       `<span class="status"><span class="sw ${sw}"></span><span class="label">${label}</span>${it.users ? ` · ${it.users} venv${it.users > 1 ? "s" : ""}` : ""}</span>`;
     const note = [it.note, !it.fix && it.hint ? `remove by hand: ${it.hint}` : ""].filter(Boolean).join(" · ");
     const copy = !it.fix && COMMAND.test(it.hint || "") ? `<button class="linkish byhand" data-copy="${esc(it.hint)}">copy command</button>` : "";
@@ -636,8 +678,59 @@ function drawProgress() {
   $("rescan").disabled = busy;
   $("meta").textContent = S.demo && !busy ? "Demo data · nothing on this machine was scanned" : busy ? (scanning ? "Survey in progress…" : "Clearing…") :
     S.scannedAt ? `Surveyed ${new Date(S.scannedAt * 1000).toLocaleString()} · ${S.roots.length ? S.roots.join("; ") : "no project folders"}` : "";
-  $("log").replaceChildren(...S.log.slice(-120).map((l) => { const li = document.createElement("li"); li.textContent = l; if (l.startsWith(">")) li.className = "cmd"; return li; }));
+  const L = $("log");
+  $("log").replaceChildren(...S.log.slice(-120).map((l) => { const li = document.createElement("li"); li.textContent = l; if (l.startsWith(">")) li.className = "cmd"; else if (l.includes("failed:")) li.className = "fail"; return li; }));
+  if (logPinned) L.scrollTop = L.scrollHeight;
 }
+function fmtTime(sec) {
+  sec = Math.max(0, Math.floor(sec));
+  return `${Math.floor(sec / 60)}:${String(sec % 60).padStart(2, "0")}`;
+}
+function drawJob() {
+  const j = S.job, running = S.phase === "clean";
+  $("selbox").classList.toggle("running", running);
+  $("job").hidden = !(j && (running || j.finishedAt));
+  if ($("job").hidden) return;
+  const done = j.ok + j.failed;
+  const bytesNow = j.doneBytes + (j.current !== null ? j.bytes : 0);
+  $("jobTitle").textContent = running ? `Clearing ${Math.min(done + 1, j.total)} of ${j.total}` :
+    `Cleared ${j.ok} of ${j.total}`;
+  $("jobBytes").textContent = `${human(Math.min(bytesNow, j.totalBytes))} of ${human(j.totalBytes)}`;
+  $("jobBar").style.transform = `scaleX(${j.totalBytes ? Math.min(1, bytesNow / j.totalBytes) : done / j.total})`;
+  $("jobNowBox").hidden = !running;
+  $("jobSum").hidden = running;
+  if (!running) {
+    $("jobSum").textContent = (j.failed ? `${j.failed} could not be removed; Activity says why. ` : "") +
+      `Took ${fmtTime(j.finishedAt - j.startedAt)}.`;
+    return;
+  }
+  const cur = j.current !== null ? S.items[j.current] : null;
+  const deleting = j.action === "delete";
+  $("jobNow").textContent = !cur ? "Measuring the space freed…" : deleting ? `Deleting ${title(cur)}` : `Running ${j.action}`;
+  $("jobPath").textContent = cur ? cur.path : "";
+  $("jobPath").title = cur ? cur.path : "";
+  $("itemTrack").classList.toggle("busy", !cur || !deleting);
+  $("itemBar").style.transform = cur && deleting ? `scaleX(${cur.size ? Math.min(1, j.bytes / cur.size) : 0})` : "";
+  if (j.bytes !== lastBytes) { lastBytes = j.bytes; lastBytesAt = Date.now(); }
+  tickJob();
+}
+function tickJob() {
+  if (!S || S.phase !== "clean" || !S.job) return;
+  const j = S.job, now = Date.now() / 1000 + clockSkew;
+  const cur = j.current !== null ? S.items[j.current] : null;
+  const stalled = cur && j.action === "delete" && Date.now() - lastBytesAt > 30000;
+  $("jobItem").classList.toggle("warn", !!stalled);
+  $("jobItem").textContent = !cur ? "" : stalled ?
+    `No progress for ${fmtTime((Date.now() - lastBytesAt) / 1000)}. Another program may be holding a file open here.` :
+    j.action === "delete" ? `${human(j.bytes)} of ${human(cur.size)} · ${fmtTime(now - j.itemStartedAt)}` :
+    `${fmtTime(now - j.itemStartedAt)} so far · its output appears under Activity`;
+  $("meta").textContent = `Clearing ${Math.min(j.ok + j.failed + 1, j.total)} of ${j.total} · ${fmtTime(now - j.startedAt)}`;
+}
+setInterval(tickJob, 1000);
+let logPinned = true;  // follow new lines unless the reader scrolled up
+$("log").addEventListener("scroll", (e) => { const L = e.target; logPinned = L.scrollTop + L.clientHeight >= L.scrollHeight - 24; });
+$("activity").addEventListener("toggle", () => { if ($("activity").open) { logPinned = true; $("log").scrollTop = $("log").scrollHeight; } });
+
 function drawTitleblock() {
   const total = S.items.reduce((s, i) => s + i.size, 0);
   const cell = (k, v) => `<div><span>${k}</span><span>${esc(v)}</span></div>`;
@@ -666,10 +759,12 @@ async function poll() {
     pollTimer = setTimeout(poll, 4000);
     return;
   }
+  clockSkew = S.now - Date.now() / 1000;
   $("host").textContent = S.host || "this machine";
-  const sig = `${S.scannedAt}|${S.items.filter((i) => i.cleared || i.failed).map((i) => i.id).join(",")}|${S.phase}`;
+  const sig = `${S.scannedAt}|${S.items.filter((i) => i.cleared || i.failed).map((i) => i.id).join(",")}|${S.phase}|${S.job ? S.job.current : ""}`;
   drawProgress();
   drawSummary();
+  if (S.job) drawJob(); else $("selbox").classList.remove("running"), ($("job").hidden = true);
   if (sig !== lastSig) {
     lastSig = sig;
     assignCodes(S.items);

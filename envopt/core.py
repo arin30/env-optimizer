@@ -3,7 +3,7 @@ import re
 import shutil
 import stat
 import subprocess
-import sys
+import time
 from dataclasses import dataclass
 
 HOME = os.path.expanduser("~")
@@ -111,18 +111,55 @@ def dir_size(path):
     return total
 
 
-def rmtree(path):
+def _force(fn, target):
+    try:
+        fn(target)
+    except PermissionError:  # read-only files (go modcache, git objects)
+        os.chmod(target, stat.S_IWRITE)
+        fn(target)
+
+
+def _unlink_link(path):
+    """Remove a symlink or junction itself, never what it points to."""
+    try:
+        os.unlink(path)
+    except OSError:
+        os.rmdir(path)  # directory symlinks and junctions on Windows
+
+
+def rmtree(path, progress=None):
+    """Delete a folder; progress(bytes_deleted) is called while it runs."""
     p = os.path.abspath(path)
     parts = [x for x in p.replace("\\", "/").split("/") if x]
     if len(parts) < 3 or key(p) in {key(HOME), key(LOCAL), key(ROAMING)}:
         raise ValueError(f"refusing to delete shallow path {p}")
-
-    def force(fn, target, _exc):  # read-only files (go modcache, git objects)
-        os.chmod(target, stat.S_IWRITE)
-        fn(target)
-
-    kw = {"onexc": force} if sys.version_info >= (3, 12) else {"onerror": force}
-    shutil.rmtree(p, **kw)
+    if is_link(p):
+        raise ValueError(f"refusing to delete through a link: {p}")
+    done, last = 0, time.monotonic()
+    stack = [(p, False)]
+    while stack:
+        d, emptied = stack.pop()
+        if emptied:
+            _force(os.rmdir, d)
+            continue
+        stack.append((d, True))
+        with os.scandir(d) as it:
+            entries = list(it)
+        for e in entries:
+            st = e.stat(follow_symlinks=False)
+            if is_link(e):
+                _unlink_link(e.path)
+            elif stat.S_ISDIR(st.st_mode):
+                stack.append((e.path, False))
+            else:
+                _force(os.unlink, e.path)
+                done += st.st_size
+                if progress and time.monotonic() - last > 0.2:
+                    progress(done)
+                    last = time.monotonic()
+    if progress:
+        progress(done)
+    return done
 
 
 def human(n):

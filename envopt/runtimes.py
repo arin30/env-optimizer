@@ -1,4 +1,4 @@
-"""Find language runtimes (python, node, go, rust, .NET SDK) and flag redundant ones."""
+"""Find language runtimes and SDKs (python, node, go, rust, .NET, java, ruby, android) and flag redundant ones."""
 import glob
 import json
 import os
@@ -10,7 +10,8 @@ PY_PROBE = "import sys;print(sys.version.split()[0]);print(sys.base_prefix)"
 SYSTEM_ROOTS = {"/", "/usr", "/usr/local", "/opt/homebrew", "/opt/local"}
 SYSTEM_PREFIXES = ("/System", "/Library/Developer", "/Applications/Xcode")  # macOS OS/Xcode-bundled
 # directory names used by mise/asdf/scoop -> our tool names
-MANAGED = {"python": "python", "nodejs": "node", "nodejs-lts": "node", "node": "node", "golang": "go", "go": "go"}
+MANAGED = {"python": "python", "nodejs": "node", "nodejs-lts": "node", "node": "node", "golang": "go", "go": "go",
+           "ruby": "ruby"}
 J = os.path.join
 
 
@@ -160,6 +161,59 @@ def _rust(f):
         f.add("rust", d, name, "rustup", hint=f"rustup toolchain uninstall {name}")
 
 
+def _java_version(home):
+    try:
+        with open(J(home, "release"), encoding="utf-8", errors="replace") as fh:
+            m = re.search(r'JAVA_VERSION="([^"]+)"', fh.read())
+    except OSError:
+        return ""
+    return m[1].replace("1.8.0_", "8.0.") if m else ""  # Java 8 reports itself as 1.8.0_NNN
+
+
+def _java(f):
+    roots = [(J(HOME, ".jdks"), "IntelliJ"), (J(HOME, ".sdkman", "candidates", "java"), "sdkman"),
+             (J(HOME, "Library", "Java", "JavaVirtualMachines"), "installer"), ("/Library/Java/JavaVirtualMachines", "installer")]
+    if WIN:
+        roots += [(rf"C:\Program Files\{v}", "installer") for v in
+                  ("Java", "Eclipse Adoptium", "Microsoft", "Zulu", "Amazon Corretto", "BellSoft", "Semeru")]
+    for root, src in roots:
+        for d in glob.glob(J(root, "*")):
+            home = J(d, "Contents", "Home") if os.path.isdir(J(d, "Contents", "Home")) else d
+            ver = _java_version(home)
+            if not ver or is_link(d):
+                continue
+            hint = {"sdkman": f"sdk uninstall java {os.path.basename(d)}", "IntelliJ": f"delete {d}"}.get(
+                src, "uninstall from Settings > Apps" if WIN else f"sudo rm -rf \"{d}\"")
+            f.add("java", d, ver, src, hint=hint)
+
+
+def _ruby(f):
+    for d in glob.glob(J(os.environ.get("RBENV_ROOT") or J(HOME, ".rbenv"), "versions", "*")):
+        v = os.path.basename(d)
+        if re.match(r"\d", v) and not is_link(d):
+            f.add("ruby", d, v, "rbenv", fix=["rbenv", "uninstall", "-f", v])
+    for d in glob.glob(J(HOME, ".rvm", "rubies", "ruby-*")):
+        v = os.path.basename(d)[5:]
+        f.add("ruby", d, v, "rvm", hint=f"rvm remove {v}")
+
+
+def _android(f):
+    """SDK components pile up: one NDK, build-tools and emulator image per version a project wanted."""
+    sdks = [os.environ.get("ANDROID_HOME"), os.environ.get("ANDROID_SDK_ROOT"), J(LOCAL, "Android", "Sdk"),
+            J(HOME, "Library", "Android", "sdk"), J(HOME, "Android", "Sdk")]
+    for sdk in dict.fromkeys(filter(None, sdks)):
+        for d in glob.glob(J(sdk, "ndk", "*")):
+            v = os.path.basename(d)
+            f.add("android-ndk", d, v, "android-sdk", hint=f'sdkmanager --uninstall "ndk;{v}"')
+        for d in glob.glob(J(sdk, "build-tools", "*")):
+            v = os.path.basename(d)
+            f.add("android-build-tools", d, v, "android-sdk", hint=f'sdkmanager --uninstall "build-tools;{v}"')
+        for d in glob.glob(J(sdk, "system-images", "*", "*", "*")):
+            api, tag, abi = d.replace("\\", "/").split("/")[-3:]
+            f.add("android-image", d, f"{api} {tag} {abi}", "android-sdk",
+                  hint=f'sdkmanager --uninstall "system-images;{api};{tag};{abi}"')
+
+
 def _dotnet(f):
     for line in (run(["dotnet", "--list-sdks"]) or "").splitlines():
         m = re.match(r"(\S+) \[(.+)\]", line)
@@ -182,7 +236,8 @@ def conda_envs(conda):
 
 def find_all(conda):
     f = _Found()
-    for fn in (lambda: _managers(f), lambda: _python(f, conda), lambda: _node(f), lambda: _go(f), lambda: _rust(f), lambda: _dotnet(f)):
+    for fn in (lambda: _managers(f), lambda: _python(f, conda), lambda: _node(f), lambda: _go(f), lambda: _rust(f), lambda: _dotnet(f),
+               lambda: _java(f), lambda: _ruby(f), lambda: _android(f)):
         fn()
     return list(f.items.values()) + conda_envs(conda)
 
@@ -192,6 +247,10 @@ SERIES = {
     "go": lambda t: t[:2],
     "node": lambda t: t[:1],
     "dotnet-sdk": lambda t: (t[0], t[1], t[2] // 100),  # SDK feature band, e.g. 8.0.4xx
+    "java": lambda t: t[:1],
+    "ruby": lambda t: t[:2],
+    "android-ndk": lambda t: t[:1],
+    "android-build-tools": lambda t: t[:1],
 }
 
 

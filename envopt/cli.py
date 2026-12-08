@@ -31,6 +31,7 @@ def scan(roots, stale_days, log=print, progress=None):
             if progress:
                 progress(n, len(sized), futures[fut].path)
     _subtract_nested(sized)
+    items = [i for i in items if not (i.kind == "cache" and i.size == 0)]  # empty caches: nothing to show or free
 
     runtimes.analyze(items)
     homes = [i.link for i in items if i.kind == "artifact" and i.link] + runtimes.tool_venv_homes()
@@ -52,8 +53,11 @@ def _subtract_nested(items):
             nearest.size = max(0, nearest.size - child.size)
 
 
-def execute(sel, log=print):
-    """Remove the selected items; return bytes actually freed, measured from the disk."""
+def execute(sel, log=print, hook=None):
+    """Remove the selected items; return (bytes freed measured on disk, failed items).
+
+    hook(event, item, value) reports "start", "bytes" (deleted so far) and "done" (True/False)."""
+    hook = hook or (lambda *a: None)
     probes = {}  # one disk_usage probe per filesystem
     for i in sel:
         parent = os.path.dirname(i.path)
@@ -61,31 +65,51 @@ def execute(sel, log=print):
             probes.setdefault(os.stat(parent).st_dev, (parent, shutil.disk_usage(parent).free))
         except OSError:
             pass
-    done, failed = set(), []
-    for i in sel:
+    ran, failed = set(), []
+    for n, i in enumerate(sel, 1):
         argv = list(i.fix)
         if argv != RMTREE and not which(argv[0]):
             argv = RMTREE  # tool is gone; its cache is plain files
-        if argv != RMTREE and tuple(argv) in done:
+        if argv != RMTREE and tuple(argv) in ran:
+            hook("done", i, True)  # the same command already ran for an earlier item
             continue
-        log(f"> {'delete ' + i.path if argv == RMTREE else ' '.join(argv)}")
+        hook("start", i, argv)
+        log(f"> [{n}/{len(sel)}] {'delete ' + i.path if argv == RMTREE else ' '.join(argv)}")
         try:
             if argv == RMTREE:
-                rmtree(i.path)
+                rmtree(i.path, lambda b, i=i: hook("bytes", i, b))
             else:
-                done.add(tuple(argv))
-                r = subprocess.run([which(argv[0]), *argv[1:]], capture_output=True, text=True,
-                                   encoding="utf-8", errors="replace")
-                for line in (r.stdout + r.stderr).strip().splitlines()[-5:]:
-                    log(f"  {line}")
-                if r.returncode:
-                    raise OSError(f"exit code {r.returncode}")
+                ran.add(tuple(argv))
+                proc = subprocess.Popen([which(argv[0]), *argv[1:]], stdout=subprocess.PIPE,
+                                        stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace")
+                for line in proc.stdout:  # streamed so a long command visibly makes progress
+                    if line.strip():
+                        log(f"  {line.rstrip()}")
+                if proc.wait():
+                    raise OSError(f"{argv[0]} exited with code {proc.returncode}")
+            hook("done", i, True)
+        except PermissionError as e:
+            failed.append(i)
+            log(f"  failed: permission denied on {e.filename or i.path}. "
+                "Run envopt from an administrator (Windows) or sudo (macOS/Linux) terminal to remove it.")
+            hook("done", i, False)
         except (OSError, ValueError) as e:
             failed.append(i)
             log(f"  failed: {e}")
+            hook("done", i, False)
     freed = max(0, sum(shutil.disk_usage(p).free - before for p, before in probes.values()))
     log(f"Freed {human(freed)} of disk space." + (f" {len(failed)} item(s) failed." if failed else ""))
     return freed, failed
+
+
+def terminal_hook(event, item, value):
+    """One live line per folder being deleted, when stdout is a terminal."""
+    if not sys.stdout.isatty():
+        return
+    if event == "bytes":
+        print(f"\r    {human(value)} of {human(item.size)} deleted", end="", flush=True)
+    elif event == "done":
+        print("\r" + " " * 40 + "\r", end="", flush=True)
 
 
 # ---- terminal report ----
@@ -223,5 +247,5 @@ def main(argv=None):
     if not a.yes:
         print("\nDry run. Re-run with --yes to delete.")
         return 0
-    _, failed = execute(sel)
+    _, failed = execute(sel, hook=terminal_hook)
     return 1 if failed else 0

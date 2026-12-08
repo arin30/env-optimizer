@@ -1,7 +1,7 @@
 [project]
 name = "env-optimizer"
-version = "0.1.0"
-description = "Find duplicate Python/Node/Go/Rust/.NET runtimes, leftover package caches and stale node_modules/venv/target folders, and clean them up safely."
+version = "0.2.0"
+description = "Find duplicate Python/Node/Go/Rust/Java/.NET runtimes and SDKs, leftover package caches for 35 tools, and stale node_modules/venv/target folders; clean them up safely."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"

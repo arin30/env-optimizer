@@ -28,6 +28,7 @@ class App:
         self.freed, self.error, self.scanned_at = 0, "", 0.0
         self._scan, self._execute = scan, execute
         self.host, self.demo = platform.node(), False
+        self.job = None  # progress of the current or last clean
 
     def state(self):
         with self.lock:
@@ -35,7 +36,7 @@ class App:
                 "version": __version__, "host": self.host, "demo": self.demo, "home": HOME, "platform": sys.platform,
                 "phase": self.phase, "progress": self.progress, "log": self.log[-300:], "error": self.error,
                 "roots": self.roots, "staleDays": self.stale_days, "scannedAt": self.scanned_at,
-                "freed": self.freed,
+                "freed": self.freed, "job": dict(self.job) if self.job else None, "now": time.time(),
                 "items": [dict(asdict(it), id=n, cleared=n in self.cleared, failed=n in self.failed)
                           for n, it in enumerate(self.items)],
             }
@@ -72,7 +73,7 @@ class App:
         def work():
             items = self._scan(roots, stale_days, self._say, self._tick)
             with self.lock:
-                self.items, self.cleared, self.failed = items, set(), set()
+                self.items, self.cleared, self.failed, self.job = items, set(), set(), None
                 self.roots, self.stale_days, self.scanned_at = roots, stale_days, time.time()
         return self._start("scan", work)
 
@@ -83,15 +84,40 @@ class App:
             sel = [self.items[n] for n in picked]
         if not sel:
             return False
+        ids_of = {id(it): n for n, it in zip(picked, sel)}
+        job = {"ids": picked, "total": len(sel), "ok": 0, "failed": 0, "current": None, "action": "",
+               "bytes": 0, "doneBytes": 0, "totalBytes": sum(i.size for i in sel),
+               "startedAt": time.time(), "itemStartedAt": 0.0, "finishedAt": 0.0}
+
+        def hook(event, item, value):
+            n = ids_of[id(item)]
+            with self.lock:
+                if event == "start":
+                    job.update(current=n, bytes=0, itemStartedAt=time.time(),
+                               action="delete" if value == cli.RMTREE else " ".join(value))
+                elif event == "bytes":
+                    job["bytes"] = value
+                else:  # done: the parcel turns cleared (or failed) right away, not at the end
+                    (self.cleared if value else self.failed).add(n)
+                    job["ok" if value else "failed"] += 1
+                    job["doneBytes"] += item.size
+                    if job["current"] == n:
+                        job["current"] = None
 
         def work():
-            freed, failed = self._execute(sel, self._say)
-            bad = {id(i) for i in failed}
+            try:
+                freed, _ = self._execute(sel, self._say, hook)
+                with self.lock:
+                    self.freed += freed
+            finally:
+                with self.lock:
+                    job.update(current=None, finishedAt=time.time())
+
+        started = self._start("clean", work)
+        if started:
             with self.lock:
-                self.freed += freed
-                for n, it in zip(picked, sel):
-                    (self.failed if id(it) in bad else self.cleared).add(n)
-        return self._start("clean", work)
+                self.job = job
+        return started
 
 
 def make_handler(app, page):

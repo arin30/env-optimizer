@@ -11,6 +11,15 @@
         ],
         "createdAt": "2026-12-08T18:11:14.555Z",
         "reason": "Claude: the hatch swatch is the legend key for the map's hatched (reclaimable) parcels and the loading grid is the survey skeleton; both carry state, chosen in the direction contract"
+      },
+      {
+        "rule": "marquee",
+        "value": "*",
+        "files": [
+          "envopt/ui.html"
+        ],
+        "createdAt": "2026-12-08T18:49:10.661Z",
+        "reason": "Claude: .track.busy is an indeterminate progress bar shown only while a clean command runs; the user asked to see that a clear is still alive, not frozen. Disabled under prefers-reduced-motion."
       }
     ]
   }

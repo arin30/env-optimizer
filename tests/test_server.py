@@ -19,8 +19,12 @@ def running():
         return [Item("cache", "pip", "/x/pip", size=10, fix=["<rmtree>"], status="orphan"),
                 Item("runtime", "python", "/x/py", size=5)]  # no fix: must never be removed
 
-    def execute(sel, log):
-        removed.extend(i.path for i in sel)
+    def execute(sel, log, hook):
+        for i in sel:
+            hook("start", i, ["<rmtree>"])
+            hook("bytes", i, i.size)
+            removed.append(i.path)
+            hook("done", i, True)
         return 10, []
 
     app = server.App([], 90, scan, execute)
@@ -73,6 +77,9 @@ def test_clean_only_touches_removable_items_from_the_scan(running):
     state = json.loads(call("GET", "/api/state")[1])
     assert state["items"][0]["cleared"] and not state["items"][1]["cleared"]
     assert state["freed"] == 10
+    job = state["job"]
+    assert (job["total"], job["ok"], job["failed"], job["current"]) == (1, 1, 0, None)
+    assert job["doneBytes"] == 10 and job["finishedAt"] > 0
     assert call("POST", "/api/clean", {"ids": [0]})[0] == 409  # already cleared, nothing to do
 
 

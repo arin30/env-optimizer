@@ -66,9 +66,19 @@ def fake_scan(roots, stale_days, log, progress):
     return items
 
 
-def fake_execute(sel, log):
-    for i in sel:
-        log(f"> {'delete ' + i.path if i.fix == ['<rmtree>'] else ' '.join(i.fix)}")
+def fake_execute(sel, log, hook):
+    """Pretend to remove things at a visible pace, with live progress like the real thing."""
+    for n, i in enumerate(sel, 1):
+        hook("start", i, i.fix)
+        log(f"> [{n}/{len(sel)}] {'delete ' + i.path if i.fix == ['<rmtree>'] else ' '.join(i.fix)}")
+        steps = 12
+        for k in range(1, steps + 1):
+            time.sleep(0.25)
+            if i.fix == ["<rmtree>"]:
+                hook("bytes", i, i.size * k // steps)
+            elif k % 4 == 0:
+                log(f"  removing entries ({k * 8}%)")
+        hook("done", i, True)
     log("Demo: nothing was deleted.")
     return sum(i.size for i in sel), []
 

@@ -1,6 +1,6 @@
 # env-optimizer
 
-**Find out where your disk went after years of Python, Node, Go, Rust and .NET work, and take it back safely.**
+**Find out where your disk went after years of Python, Node, Go, Rust, Java, .NET, Ruby, PHP and mobile work, and take it back safely.**
 
 [![CI](https://github.com/bugraskl/env-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/bugraskl/env-optimizer/actions/workflows/ci.yml)
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
@@ -41,7 +41,7 @@ By default project folders are searched under your home directory. Point it else
 - **The map** shows every runtime, cache and dependency folder as a parcel sized by bytes, grouped by language. Hatched parcels can go.
 - **The summary** totals each kind of reclaimable space, with one click to select a whole kind.
 - **The land register** lists every parcel with its status, size, idle time and location. Things you have to remove by hand (an overlapping runtime, a conda environment) show the command, ready to copy.
-- **Clear** asks once, inline, then runs and reports the space actually freed, measured on disk.
+- **Clear** asks once, inline, then shows live progress: which item it is on, bytes deleted so far, elapsed time, and a warning if a folder stops making progress (usually a file another program holds open). Each parcel turns cleared on the map as soon as it is done, and the space actually freed is measured on disk at the end.
 
 ### Cleaning from the terminal
 
@@ -56,15 +56,21 @@ By default project folders are searched under your home directory. Point it else
 
 ## What it knows about
 
-| | Runtimes | Caches |
+| | Runtimes and SDKs | Caches |
 |---|---|---|
-| Python | uv, pyenv, conda, python.org installers, mise, asdf, scoop, anything on `PATH` | uv, pip, poetry, conda packages |
-| JavaScript | nvm, nvm-windows, fnm, volta, mise, asdf, scoop, installers | npm, yarn, pnpm, bun, deno |
+| Python | uv, pyenv, conda, python.org installers, mise, asdf, scoop, anything on `PATH` | uv, pip, poetry, conda packages, Hugging Face and PyTorch model downloads |
+| JavaScript | nvm, nvm-windows, fnm, volta, mise, asdf, scoop, installers | npm, yarn (classic and berry), pnpm, bun, deno, node-gyp headers, Playwright, Puppeteer, Cypress and Electron downloads |
 | Go | `PATH`, `golang.org/dl` SDKs, mise, asdf, scoop | module cache, build cache |
-| Rust | rustup toolchains | cargo registry and git checkouts |
-| .NET / JVM | .NET SDKs | NuGet, Maven, Gradle |
+| Rust | rustup toolchains | cargo registry and git checkouts, rustup downloads |
+| .NET / JVM | .NET SDKs, JDKs (IntelliJ downloads, sdkman, Temurin, Zulu, Corretto, Microsoft, Oracle...) | NuGet, Maven, Gradle caches and wrapper distributions, Coursier, Ivy |
+| Ruby | rbenv, rvm, mise, asdf | Bundler |
+| PHP | | Composer |
+| Mobile | Android NDKs, build-tools and emulator images | Dart/Flutter pub, CocoaPods, Xcode DerivedData |
+| Game dev | | Unity package and asset downloads |
 
 Project folders: `node_modules`, any Python venv (`pyvenv.cfg`), and `target/` next to a `Cargo.toml`.
+
+Not covered yet: Docker images and volumes (use `docker system df` / `docker system prune`), IDE caches, and system package managers. Pull requests for more tools are welcome.
 
 ## Safety
 

@@ -122,3 +122,60 @@ def test_wsl_windows_tools_are_ignored(monkeypatch):
     monkeypatch.setattr(core, "WIN", False)
     assert core.foreign("/mnt/c/Program Files/nodejs/npm")
     assert not core.foreign("/usr/bin/npm")
+
+
+def test_rmtree_reports_progress_and_spares_link_targets(tmp_path):
+    target = tmp_path / "keep"
+    write(str(target / "precious"), b"x" * 7)
+    doomed = tmp_path / "a" / "b"
+    write(str(doomed / "f1"), b"12345")
+    write(str(doomed / "sub" / "f2"), b"123")
+    link = doomed / "link"
+    try:
+        if os.name == "nt":  # a junction needs no admin rights on Windows
+            import subprocess
+            subprocess.run(["cmd", "/c", "mklink", "/J", str(link), str(target)], check=True, capture_output=True)
+        else:
+            os.symlink(target, link)
+    except (OSError, Exception):
+        link = None
+    seen = []
+    assert core.rmtree(str(doomed), seen.append) == 8
+    assert seen[-1] == 8
+    assert not doomed.exists()
+    assert (target / "precious").read_bytes() == b"x" * 7  # the link went, its target stayed
+
+
+def test_execute_reports_start_bytes_done(tmp_path):
+    d = tmp_path / "x" / "cache"
+    write(str(d / "f"), b"123")
+    it = Item("cache", "pip", str(d), size=3, fix=["<rmtree>"])
+    events = []
+    _, failed = cli.execute([it], log=lambda m: None, hook=lambda e, i, v: events.append(e))
+    assert not failed and events[0] == "start" and events[-1] == "done" and "bytes" in events
+
+
+def test_java_version_from_release_file(tmp_path):
+    write(str(tmp_path / "jdk8" / "release"), b'JAVA_VERSION="1.8.0_392"\n')
+    write(str(tmp_path / "jdk21" / "release"), b'IMPLEMENTOR="Eclipse"\nJAVA_VERSION="21.0.2"\n')
+    assert runtimes._java_version(str(tmp_path / "jdk8")) == "8.0.392"
+    assert runtimes._java_version(str(tmp_path / "jdk21")) == "21.0.2"
+    assert runtimes._java_version(str(tmp_path / "missing")) == ""
+
+
+def test_android_sdk_components_and_redundant_ndk(tmp_path, monkeypatch):
+    sdk = tmp_path / "sdk"
+    for rel in ("ndk/25.1.8937393/x", "ndk/25.2.9519653/x", "build-tools/34.0.0/x",
+                "system-images/android-34/google_apis/x86_64/x"):
+        write(str(sdk / rel))
+    monkeypatch.setenv("ANDROID_HOME", str(sdk))
+    monkeypatch.delenv("ANDROID_SDK_ROOT", raising=False)
+    monkeypatch.setattr(runtimes, "LOCAL", str(tmp_path / "local"))  # keep the real SDK out of the test
+    monkeypatch.setattr(runtimes, "HOME", str(tmp_path / "home"))
+    f = runtimes._Found()
+    runtimes._android(f)
+    items = list(f.items.values())
+    assert sorted(i.tool for i in items) == ["android-build-tools", "android-image", "android-ndk", "android-ndk"]
+    runtimes.analyze(items)
+    old = next(i for i in items if i.version == "25.1.8937393")
+    assert old.status == "redundant" and "sdkmanager" in old.hint
