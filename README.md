@@ -3,7 +3,7 @@
 **Find out where your disk went after years of Python, Node, Go, Rust and .NET work, and take it back safely.**
 
 [![CI](https://github.com/bugraskl/env-optimizer/actions/workflows/ci.yml/badge.svg)](https://github.com/bugraskl/env-optimizer/actions/workflows/ci.yml)
-![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 ![No dependencies](https://img.shields.io/badge/dependencies-none-2b3fbf)
 ![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)
 
@@ -16,7 +16,7 @@ A developer machine piles up toolchains: three Pythons from uv, one from conda, 
 
 ## Install
 
-Needs Python 3.9 or newer. No other dependencies.
+Needs Python 3.10 or newer. No other dependencies.
 
 ```sh
 uv tool install git+https://github.com/bugraskl/env-optimizer
