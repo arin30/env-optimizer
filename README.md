@@ -12,8 +12,8 @@ A developer machine piles up toolchains: three Pythons from uv, one from conda, 
 
 `envopt` finds all of that, draws it as a map, and removes what you pick, using each tool's own uninstall or clean command where one exists.
 
-![envopt panel: the disk drawn as a survey sheet, reclaimable parcels hatched](docs/panel.png)
-<sub>Screenshot with synthetic demo data (`python tools/demo_server.py`).</sub>
+![envopt panel: survey, select the leftovers and idle projects, clear them with live progress](docs/demo.gif)
+<sub>Recorded with synthetic demo data (`python tools/demo_server.py`); nothing real was deleted.</sub>
 
 ## Install
 
@@ -75,6 +75,16 @@ Project folders: `node_modules`, any Python venv (`pyvenv.cfg`), and `target/` n
 
 Not covered yet: Docker images and volumes (use `docker system df` / `docker system prune`), IDE caches, and system package managers. Pull requests for more tools are welcome.
 
+## How is this different?
+
+| Tool | What it does | What envopt adds |
+|---|---|---|
+| `uv cache prune`, `npm cache clean`, `go clean`... | cleans one tool's current cache | finds every tool's cache at once, plus the **old** cache folders a tool stopped using after you moved it |
+| npkill, kondo | delete `node_modules` / build folders per project | also runtimes, SDKs and global caches, and links venvs to the interpreters they need |
+| ncdu, dua, WizTree | show what is big on a disk | knows what each folder **is** (a second copy of Python 3.12, an orphaned npm cache) and how to remove it properly |
+
+It only reads until you choose something, and every removal goes through the tool's own uninstall or clean command when one exists.
+
 ## Safety
 
 - **It asks each tool where its cache lives now** (`uv cache dir`, `npm config get cache`, `go env GOCACHE`, ...) before calling anything a leftover.
@@ -83,6 +93,7 @@ Not covered yet: Docker images and volumes (use `docker system df` / `docker sys
 - **OS-managed installs** (`/usr`, Homebrew, Xcode) are never touched.
 - **The panel only listens on 127.0.0.1**, rejects requests without the per-session key from the printed link, rejects foreign `Host` headers, and only removes items from its own last scan.
 - Deleting is permanent. Nothing goes to the trash.
+- Links and junctions inside a folder are removed as links; what they point to is never touched.
 
 ## Good to know
 

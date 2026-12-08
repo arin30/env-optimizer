@@ -2,6 +2,7 @@
 
     python tools/demo_server.py [port]
 """
+import os
 import sys
 import time
 from http.server import ThreadingHTTPServer
@@ -73,7 +74,7 @@ def fake_execute(sel, log, hook):
         log(f"> [{n}/{len(sel)}] {'delete ' + i.path if i.fix == ['<rmtree>'] else ' '.join(i.fix)}")
         steps = 12
         for k in range(1, steps + 1):
-            time.sleep(0.25)
+            time.sleep(float(os.environ.get("ENVOPT_DEMO_STEP", "0.25")))  # faster for recordings
             if i.fix == ["<rmtree>"]:
                 hook("bytes", i, i.size * k // steps)
             elif k % 4 == 0:

@@ -14,3 +14,4 @@ graft/
 .impeccable/hook.cache.json
 .impeccable/questions/
 .ignore
+launch/
