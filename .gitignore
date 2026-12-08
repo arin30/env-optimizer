@@ -1,0 +1,16 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+.pytest_cache/
+scan.json
+generated-images/
+graft/
+.impeccable/review/
+.impeccable/shot/
+.impeccable/mocks/
+.impeccable/config.local.json
+.impeccable/hook.cache.json
+.impeccable/questions/
+.ignore

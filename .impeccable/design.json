@@ -1,0 +1,469 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-08T00:00:00Z",
+  "title": "Design System: envopt",
+  "extensions": {
+    "colorMeta": {
+      "film": {
+        "role": "neutral",
+        "displayName": "Survey Film",
+        "canonical": "oklch(95.2% 0.004 214)",
+        "tonalRamp": [
+          "oklch(15% 0.001 214)",
+          "oklch(27% 0.003 214)",
+          "oklch(39% 0.004 214)",
+          "oklch(51% 0.004 214)",
+          "oklch(63% 0.004 214)",
+          "oklch(75% 0.004 214)",
+          "oklch(86% 0.002 214)",
+          "oklch(95% 0.001 214)"
+        ]
+      },
+      "sheet": {
+        "role": "neutral",
+        "displayName": "Sheet Paper",
+        "canonical": "oklch(98.1% 0.003 229)",
+        "tonalRamp": [
+          "oklch(15% 0.001 229)",
+          "oklch(27% 0.002 229)",
+          "oklch(39% 0.002 229)",
+          "oklch(51% 0.003 229)",
+          "oklch(63% 0.003 229)",
+          "oklch(75% 0.002 229)",
+          "oklch(86% 0.001 229)",
+          "oklch(95% 0.001 229)"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(27.5% 0.015 196)",
+        "tonalRamp": [
+          "oklch(15% 0.004 196)",
+          "oklch(27% 0.009 196)",
+          "oklch(39% 0.014 196)",
+          "oklch(51% 0.015 196)",
+          "oklch(63% 0.015 196)",
+          "oklch(75% 0.013 196)",
+          "oklch(86% 0.008 196)",
+          "oklch(95% 0.004 196)"
+        ]
+      },
+      "ink-2": {
+        "role": "neutral",
+        "displayName": "Ink 2",
+        "canonical": "oklch(45.9% 0.016 174)",
+        "tonalRamp": [
+          "oklch(15% 0.005 174)",
+          "oklch(27% 0.010 174)",
+          "oklch(39% 0.016 174)",
+          "oklch(51% 0.016 174)",
+          "oklch(63% 0.016 174)",
+          "oklch(75% 0.014 174)",
+          "oklch(86% 0.009 174)",
+          "oklch(95% 0.005 174)"
+        ]
+      },
+      "ink-3": {
+        "role": "neutral",
+        "displayName": "Ink 3",
+        "canonical": "oklch(52.4% 0.015 172)",
+        "tonalRamp": [
+          "oklch(15% 0.004 172)",
+          "oklch(27% 0.009 172)",
+          "oklch(39% 0.014 172)",
+          "oklch(51% 0.015 172)",
+          "oklch(63% 0.015 172)",
+          "oklch(75% 0.012 172)",
+          "oklch(86% 0.008 172)",
+          "oklch(95% 0.004 172)"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Rule",
+        "canonical": "oklch(83.4% 0.013 149)",
+        "tonalRamp": [
+          "oklch(15% 0.004 149)",
+          "oklch(27% 0.008 149)",
+          "oklch(39% 0.012 149)",
+          "oklch(51% 0.013 149)",
+          "oklch(63% 0.013 149)",
+          "oklch(75% 0.011 149)",
+          "oklch(86% 0.007 149)",
+          "oklch(95% 0.004 149)"
+        ]
+      },
+      "rule-strong": {
+        "role": "neutral",
+        "displayName": "Rule Strong",
+        "canonical": "oklch(67.6% 0.015 162)",
+        "tonalRamp": [
+          "oklch(15% 0.004 162)",
+          "oklch(27% 0.009 162)",
+          "oklch(39% 0.015 162)",
+          "oklch(51% 0.015 162)",
+          "oklch(63% 0.015 162)",
+          "oklch(75% 0.013 162)",
+          "oklch(86% 0.008 162)",
+          "oklch(95% 0.004 162)"
+        ]
+      },
+      "stamp": {
+        "role": "primary",
+        "displayName": "Registry Stamp Ultramarine",
+        "canonical": "oklch(44.3% 0.199 269)",
+        "tonalRamp": [
+          "oklch(15% 0.056 269)",
+          "oklch(27% 0.123 269)",
+          "oklch(39% 0.190 269)",
+          "oklch(51% 0.199 269)",
+          "oklch(63% 0.199 269)",
+          "oklch(75% 0.168 269)",
+          "oklch(86% 0.106 269)",
+          "oklch(95% 0.056 269)"
+        ]
+      },
+      "fault": {
+        "role": "tertiary",
+        "displayName": "Fault Rust",
+        "canonical": "oklch(48.3% 0.136 34)",
+        "tonalRamp": [
+          "oklch(15% 0.038 34)",
+          "oklch(27% 0.084 34)",
+          "oklch(39% 0.129 34)",
+          "oklch(51% 0.136 34)",
+          "oklch(63% 0.136 34)",
+          "oklch(75% 0.114 34)",
+          "oklch(86% 0.072 34)",
+          "oklch(95% 0.038 34)"
+        ]
+      },
+      "py": {
+        "role": "secondary",
+        "displayName": "Straw (Python)",
+        "canonical": "oklch(87.7% 0.070 96)",
+        "tonalRamp": [
+          "oklch(15% 0.020 96)",
+          "oklch(27% 0.043 96)",
+          "oklch(39% 0.067 96)",
+          "oklch(51% 0.070 96)",
+          "oklch(63% 0.070 96)",
+          "oklch(75% 0.059 96)",
+          "oklch(86% 0.037 96)",
+          "oklch(95% 0.020 96)"
+        ]
+      },
+      "js": {
+        "role": "secondary",
+        "displayName": "Sage (JavaScript)",
+        "canonical": "oklch(86.1% 0.046 131)",
+        "tonalRamp": [
+          "oklch(15% 0.013 131)",
+          "oklch(27% 0.028 131)",
+          "oklch(39% 0.044 131)",
+          "oklch(51% 0.046 131)",
+          "oklch(63% 0.046 131)",
+          "oklch(75% 0.038 131)",
+          "oklch(86% 0.024 131)",
+          "oklch(95% 0.013 131)"
+        ]
+      },
+      "go": {
+        "role": "secondary",
+        "displayName": "Slate Blue (Go)",
+        "canonical": "oklch(84.4% 0.025 246)",
+        "tonalRamp": [
+          "oklch(15% 0.007 246)",
+          "oklch(27% 0.016 246)",
+          "oklch(39% 0.024 246)",
+          "oklch(51% 0.025 246)",
+          "oklch(63% 0.025 246)",
+          "oklch(75% 0.021 246)",
+          "oklch(86% 0.014 246)",
+          "oklch(95% 0.007 246)"
+        ]
+      },
+      "rs": {
+        "role": "secondary",
+        "displayName": "Clay (Rust)",
+        "canonical": "oklch(83.9% 0.042 44)",
+        "tonalRamp": [
+          "oklch(15% 0.012 44)",
+          "oklch(27% 0.026 44)",
+          "oklch(39% 0.040 44)",
+          "oklch(51% 0.042 44)",
+          "oklch(63% 0.042 44)",
+          "oklch(75% 0.036 44)",
+          "oklch(86% 0.023 44)",
+          "oklch(95% 0.012 44)"
+        ]
+      },
+      "jv": {
+        "role": "secondary",
+        "displayName": "Heather (.NET & JVM)",
+        "canonical": "oklch(84.5% 0.032 318)",
+        "tonalRamp": [
+          "oklch(15% 0.009 318)",
+          "oklch(27% 0.020 318)",
+          "oklch(39% 0.030 318)",
+          "oklch(51% 0.032 318)",
+          "oklch(63% 0.032 318)",
+          "oklch(75% 0.027 318)",
+          "oklch(86% 0.017 318)",
+          "oklch(95% 0.009 318)"
+        ]
+      },
+      "ot": {
+        "role": "secondary",
+        "displayName": "Putty (Other)",
+        "canonical": "oklch(87.6% 0.017 92)",
+        "tonalRamp": [
+          "oklch(15% 0.005 92)",
+          "oklch(27% 0.010 92)",
+          "oklch(39% 0.016 92)",
+          "oklch(51% 0.017 92)",
+          "oklch(63% 0.017 92)",
+          "oklch(75% 0.014 92)",
+          "oklch(86% 0.009 92)",
+          "oklch(95% 0.005 92)"
+        ]
+      },
+      "stamp-deep": {
+        "role": "primary",
+        "displayName": "Stamp Deep"
+      },
+      "stamp-wash": {
+        "role": "primary",
+        "displayName": "Stamp Wash"
+      },
+      "stamp-ink": {
+        "role": "primary",
+        "displayName": "Stamp Ink"
+      },
+      "field": {
+        "role": "neutral",
+        "displayName": "Field White"
+      },
+      "fault-wash": {
+        "role": "tertiary",
+        "displayName": "Fault Wash"
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "The reclaimable total only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Wordmark and sheet empty/scanning heading."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "Panel and register headings."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Base text, controls; tabular figures."
+      },
+      "body-dense": {
+        "displayName": "Body Dense",
+        "purpose": "Ledger rows."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Field labels, status keys, sub-notes, small buttons."
+      },
+      "label-small": {
+        "displayName": "Label Small",
+        "purpose": "Title-block keys."
+      },
+      "map-block": {
+        "displayName": "Map Block",
+        "purpose": "Uppercase block names on the survey sheet."
+      },
+      "map-parcel": {
+        "displayName": "Map Parcel",
+        "purpose": "Parcel names on the sheet."
+      },
+      "map-code": {
+        "displayName": "Map Code",
+        "purpose": "Parcel codes on the sheet."
+      },
+      "mono": {
+        "displayName": "Mono",
+        "purpose": "Paths, commands, roots input, activity log."
+      }
+    },
+    "shadows": [
+      {
+        "name": "swatch-ring",
+        "value": "inset 0 0 0 2px #f7f9fa, inset 0 0 0 3px #4f5b57",
+        "purpose": "Draws the Re-downloadable legend swatch as a double ring; not elevation."
+      }
+    ],
+    "motion": [
+      {
+        "name": "state-colour",
+        "value": ".15s",
+        "purpose": "Button background/border and parcel fill-opacity transitions."
+      },
+      {
+        "name": "row-hover",
+        "value": ".12s",
+        "purpose": "Register row background."
+      },
+      {
+        "name": "chevron",
+        "value": ".15s ease-out",
+        "purpose": "Details chevron rotation."
+      },
+      {
+        "name": "progress",
+        "value": ".25s ease-out",
+        "purpose": "Survey progress track width."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "none",
+        "purpose": "All transitions removed under prefers-reduced-motion."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "stack",
+        "value": "980px"
+      },
+      {
+        "name": "compact",
+        "value": "720px"
+      },
+      {
+        "name": "map-portrait",
+        "value": "600px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Button",
+      "kind": "button",
+      "refersTo": "button",
+      "description": "Default control: Scan settings, Rescan, Keep them.",
+      "html": "<button class=\"ds-btn\">Rescan</button>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:var(--r);border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);font:14px var(--sans);cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap} .ds-btn:hover{background:#fff;border-color:var(--ink-2)} .ds-btn:focus-visible{outline:2px solid var(--stamp);outline-offset:2px} "
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Stamp action: Clear selected, Delete n, Scan with these settings. Disabled drops to film.",
+      "html": "<button class=\"ds-btn ds-primary\">Clear 3 selected</button> <button class=\"ds-btn ds-primary\" disabled>Clear selected</button>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-btn{display:inline-flex;align-items:center;height:32px;padding:0 14px;border-radius:var(--r);border:1px solid var(--rule-strong);background:var(--sheet);color:var(--ink);font:14px var(--sans);cursor:pointer;transition:background .15s,border-color .15s;white-space:nowrap} .ds-btn:hover{background:#fff;border-color:var(--ink-2)} .ds-btn:focus-visible{outline:2px solid var(--stamp);outline-offset:2px} .ds-primary{background:var(--stamp);border-color:var(--stamp);color:#fff;font-weight:600} .ds-primary:hover{background:#2234a6;border-color:var(--stamp)} .ds-primary:disabled{background:var(--film);border-color:var(--rule-strong);color:var(--ink-2);font-weight:500;cursor:default}"
+    },
+    {
+      "name": "Link Action",
+      "kind": "button",
+      "refersTo": "link-action",
+      "description": "Inline underlined action: select n, copy command.",
+      "html": "<button class=\"ds-link\">select 4</button>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-link{background:none;border:0;padding:0;color:var(--stamp);cursor:pointer;text-decoration:underline;text-underline-offset:3px;font:13px var(--sans)} .ds-link:focus-visible{outline:2px solid var(--stamp);outline-offset:2px} .ds-link:disabled{color:var(--ink-3);text-decoration:none;cursor:default}"
+    },
+    {
+      "name": "Field",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Labelled text input in the settings strip; mono for folder paths.",
+      "html": "<label class=\"ds-field\">Idle days before deps are stale<input value=\"90\"></label>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-field{display:grid;gap:4px;font:12.5px var(--sans);color:var(--ink-2)} .ds-field input{height:32px;padding:0 10px;border:1px solid var(--rule-strong);border-radius:var(--r);background:#fff;color:var(--ink);font:14px var(--sans);width:90px} .ds-field input:focus-visible{outline:2px solid var(--stamp);outline-offset:2px}"
+    },
+    {
+      "name": "Register Tabs",
+      "kind": "nav",
+      "refersTo": "tab",
+      "description": "Acetate tabs with a byte bar in the family tint.",
+      "html": "<div class=\"ds-tabs\"><button class=\"ds-tab\" aria-selected=\"true\"><span>Python <small>41.2 GB</small></span><span class=\"ds-bytes\"><i style=\"width:48%;background:var(--py)\"></i></span></button><button class=\"ds-tab\"><span>Rust <small>12.0 GB</small></span><span class=\"ds-bytes\"><i style=\"width:14%;background:var(--rs)\"></i></span></button></div>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-tabs{display:flex;gap:2px;border-bottom:1px solid var(--rule-strong);font:14px var(--sans)} .ds-tab{border:1px solid transparent;border-bottom:0;background:none;padding:8px 12px 9px;cursor:pointer;display:grid;gap:5px;min-width:92px;text-align:left;border-radius:var(--r) var(--r) 0 0;color:var(--ink-2);font:inherit} .ds-tab:hover{color:var(--ink);background:var(--film)} .ds-tab[aria-selected=true]{border-color:var(--rule-strong);background:var(--sheet);color:var(--ink);margin-bottom:-1px;font-weight:600} .ds-tab:focus-visible{outline:2px solid var(--stamp);outline-offset:2px} .ds-tab small{font-weight:400;color:var(--ink-3);font-size:11.5px} .ds-bytes{height:4px;background:var(--rule);position:relative} .ds-bytes i{position:absolute;inset:0 auto 0 0;border-right:1px solid var(--ink)}"
+    },
+    {
+      "name": "Status Keys",
+      "kind": "chip",
+      "refersTo": "register-row-selected",
+      "description": "Legend swatches: hatch reclaimable, ring re-downloadable, dashed review, dotted cleared, stamp selected.",
+      "html": "<div class=\"ds-keys\"><span class=\"ds-st\"><i class=\"ds-sw hatch\"></i>Leftover</span><span class=\"ds-st\"><i class=\"ds-sw open\"></i>Re-downloadable</span><span class=\"ds-st\"><i class=\"ds-sw dash\"></i>Overlaps</span><span class=\"ds-st\"><i class=\"ds-sw cleared\"></i>Cleared</span><span class=\"ds-st\"><i class=\"ds-sw sel\"></i>Selected</span></div>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-keys{display:flex;gap:16px;flex-wrap:wrap;font:12.5px var(--sans);color:var(--ink)} .ds-st{display:inline-flex;align-items:center;gap:7px} .ds-sw{width:18px;height:14px;border:1px solid var(--ink);background:var(--sheet)} .ds-sw.hatch{background:repeating-linear-gradient(45deg,var(--ink) 0 1px,transparent 1px 5px),var(--sheet)} .ds-sw.open{box-shadow:inset 0 0 0 2px var(--sheet),inset 0 0 0 3px var(--ink-2)} .ds-sw.dash{border-style:dashed} .ds-sw.cleared{border-style:dotted} .ds-sw.sel{background:var(--stamp-wash);border:2px solid var(--stamp)}"
+    },
+    {
+      "name": "Survey Sheet",
+      "kind": "custom",
+      "refersTo": "sheet",
+      "description": "Signature: block with tinted parcels, codes, hatch on reclaimable land, stamp selection ring, and the title block.",
+      "html": "<div class=\"ds-sheet\"><div class=\"ds-inner\"><svg viewBox=\"0 0 320 150\" width=\"100%\"><defs><pattern id=\"dsh\" width=\"7\" height=\"7\" patternUnits=\"userSpaceOnUse\" patternTransform=\"rotate(45)\"><line x1=\"0\" y1=\"0\" x2=\"0\" y2=\"7\" stroke=\"#1f2a2a\" stroke-width=\"1.1\" stroke-opacity=\".55\"/></pattern></defs><rect x=\"0\" y=\"0\" width=\"320\" height=\"150\" fill=\"#e4d7a2\" stroke=\"#1f2a2a\" stroke-width=\"1.5\"/><text x=\"8\" y=\"16\" class=\"b\">PYTHON</text><text x=\"312\" y=\"16\" text-anchor=\"end\" class=\"s\">41.2 GB</text><rect x=\"3\" y=\"25\" width=\"190\" height=\"122\" fill=\"#e4d7a2\" stroke=\"#1f2a2a\" stroke-width=\".75\"/><rect x=\"3\" y=\"25\" width=\"190\" height=\"122\" fill=\"url(#dsh)\"/><rect x=\"4.5\" y=\"26.5\" width=\"187\" height=\"119\" fill=\"rgba(43,63,191,.16)\" stroke=\"#2b3fbf\" stroke-width=\"2.5\"/><text x=\"8\" y=\"38\" class=\"c\">PY-01</text><text x=\"8\" y=\"55\" class=\"n\">uv cache</text><text x=\"8\" y=\"70\" class=\"s\">22.4 GB</text><rect x=\"193\" y=\"25\" width=\"124\" height=\"122\" fill=\"#e4d7a2\" stroke=\"#1f2a2a\" stroke-width=\".75\" stroke-dasharray=\"4 3\"/><text x=\"198\" y=\"38\" class=\"c\">PY-02</text><text x=\"198\" y=\"55\" class=\"n\">Python 3.12.4</text><text x=\"198\" y=\"70\" class=\"s\">18.8 GB</text></svg><div class=\"ds-tb\"><div><span>Sheet</span><span>demo-box · demo data</span></div><div><span>Parcels</span><span>2</span></div><div><span>Hatched</span><span>22.4 GB</span></div></div></div></div>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-sheet{background:var(--sheet);border:1px solid var(--rule-strong);padding:6px;font:14px var(--sans);font-variant-numeric:tabular-nums} .ds-inner{border:1px solid var(--ink)} .ds-inner svg{display:block} .ds-inner text{font-family:var(--sans);fill:var(--ink)} .ds-inner .b{font-size:13px;font-weight:700;letter-spacing:.01em} .ds-inner .n{font-size:12px;font-weight:600} .ds-inner .s{font-size:11.5px;fill:var(--ink-2)} .ds-inner .c{font-size:10.5px;fill:var(--ink-2)} .ds-tb{display:flex;border-top:1px solid var(--ink);font-size:12px} .ds-tb div{flex:1;padding:5px 10px;border-left:1px solid var(--rule);display:grid;gap:1px} .ds-tb div:first-child{border-left:0} .ds-tb span:first-child{color:var(--ink-3);font-size:11px} .ds-tb span:last-child{font-weight:600}"
+    },
+    {
+      "name": "Error Note",
+      "kind": "card",
+      "refersTo": "error-note",
+      "description": "Failure message in fault rust; the only red surface.",
+      "html": "<p class=\"ds-err\">This page lost its access key. Open the link printed by envopt ui again.</p>",
+      "css": ":host{--film:#ecf0f1;--sheet:#f7f9fa;--ink:#1f2a2a;--ink-2:#4f5b57;--ink-3:#626d69;--rule:#c3cbc4;--rule-strong:#8f9a94;--stamp:#2b3fbf;--stamp-wash:rgba(43,63,191,.16);--fault:#9c3a24;--py:#e4d7a2;--js:#c7d8b9;--go:#bfcedc;--rs:#e3c2b4;--jv:#d5c6da;--ot:#dad6ca;--r:3px;--sans:ui-sans-serif,system-ui,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif;--mono:ui-monospace,'Cascadia Mono','SF Mono',Menlo,Consolas,monospace} .ds-err{margin:0;padding:10px 12px;border:1px solid var(--fault);color:var(--fault);background:#fbf1ee;font:13px var(--sans)}"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Cadastral Survey Sheet",
+    "overview": "The disk is a land survey. Each language toolchain is a block on the sheet, each install, cache or dependency folder a numbered parcel whose area is its size in bytes. The sheet sits on a pale, cool survey-film ground, is bounded by ink hairlines, and closes with a drawing-office title block. Below it the land register lists the same parcels by the same codes, so map and table read as one document. It is a working instrument, dense and quiet, never a KPI dashboard or a poster.\n\nColour is spent like a surveyor spends it. Blocks get muted map tints per language; land that can be reclaimed is hatched at 45 degrees in ink; and one registry-stamp ultramarine marks only what the user can select and the action that clears it. Everything else is ink on film: hairline rules, square sheets, tabular figures. Controls stay standard web controls with a 3px corner, so the map metaphor never leaks into how a button behaves.\n\nCalm about deletion is a visual stance too: irreversibility is stated in plain body text inside a bordered confirm box, never in a red banner. The one warm red (fault) is reserved for failures.",
+    "keyCharacteristics": [
+      "Treemap drawn as a survey sheet: ink block outlines (1.5px), parcel hairlines (0.75px), uppercase block names, parcel codes like `PY-01`.",
+      "Parcel codes shared between map and register; hovering or ticking either lights both.",
+      "45-degree ink hatch is the \"reclaimable\" mark, on the map and in every legend swatch.",
+      "One ultramarine stamp for selectable state and the Clear action; nothing else is saturated.",
+      "System sans throughout with tabular figures; mono only for paths, commands and the activity log.",
+      "Flat, square paper; depth comes from nested hairline frames, not shadows."
+    ],
+    "rules": [
+      {
+        "name": "The One Stamp Rule",
+        "body": "Ultramarine marks only what can be selected, what is selected, and the action that clears it (plus focus). If it is not interactive in that sense, it is not ultramarine.",
+        "section": "colors"
+      },
+      {
+        "name": "The Map Tint Rule",
+        "body": "Language tints identify a block. They are never used to signal status, success or danger.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Figures Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set at the root; sizes are right-aligned in their columns and never wrap.",
+        "section": "typography"
+      },
+      {
+        "name": "The Machine Text Rule",
+        "body": "Mono is for paths, commands and logs only. Labels, codes and headings stay in the sans.",
+        "section": "typography"
+      },
+      {
+        "name": "The Nested Frame Rule",
+        "body": "Hierarchy comes from frame weight (rule, rule-strong, ink) and nesting, never from box-shadow. The only box-shadow in the system is an inset double ring that draws the \"Re-downloadable\" legend swatch.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "**Do** give every parcel a code of family prefix plus size rank (`PY-01`) and show the same code on the map and in the register.",
+      "**Do** mark reclaimable land with the 45-degree ink hatch, and reuse that hatch in every legend and key that refers to it.",
+      "**Do** keep ultramarine for selectable state, selection, the Clear and Delete actions, links and focus.",
+      "**Do** separate surfaces with 1px hairlines in rule, rule-strong or ink; keep paper square and controls at 3px.",
+      "**Do** keep motion to state feedback (0.12 to 0.25s colour, width and chevron rotation) and drop it entirely under `prefers-reduced-motion`.",
+      "**Do** label synthetic data as demo data in the header and the title block."
+    ],
+    "donts": [
+      "**Don't** build KPI cards, donut or pie charts; the map and the register are the inventory.",
+      "**Don't** add drop shadows, gradients-as-decoration or rounded cards to the paper.",
+      "**Don't** use a language tint to signal status, success or danger.",
+      "**Don't** use glyph arrows or icon fonts; chevrons are authored SVG in currentColor.",
+      "**Don't** style the sheet into an editorial poster: no display faces, no oversized headings, controls stay standard.",
+      "**Don't** colour a deletion warning red; state irreversibility plainly in body text. Fault rust is for failures."
+    ]
+  }
+}

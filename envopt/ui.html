@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>envopt · disk survey</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='1' y='1' width='14' height='14' fill='%23e3d6a4' stroke='%231f2a2a'/%3E%3Cpath d='M9 1v14M1 9h8' stroke='%231f2a2a'/%3E%3C/svg%3E">
+<style>
+:root {
+  --film: #ecf0f1;
+  --sheet: #f7f9fa;
+  --ink: #1f2a2a;
+  --ink-2: #4f5b57;
+  --ink-3: #626d69;
+  --rule: #c3cbc4;
+  --rule-strong: #8f9a94;
+  --stamp: #2b3fbf;
+  --stamp-wash: rgba(43, 63, 191, .16);
+  --stamp-ink: #fff;
+  --fault: #9c3a24;
+  --chev: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5l3 3 3-3' fill='none' stroke='black' stroke-width='1.4'/%3E%3C/svg%3E");
+  --py: #e4d7a2; --js: #c7d8b9; --go: #bfcedc; --rs: #e3c2b4; --jv: #d5c6da; --ot: #dad6ca;
+  --sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", "SF Mono", Menlo, Consolas, monospace;
+  --r: 3px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { background: var(--film); color: var(--ink); font: 14px/1.45 var(--sans); font-variant-numeric: tabular-nums; }
+body { margin: 0; min-height: 100vh; }
+::selection { background: var(--stamp-wash); color: var(--ink); }
+:focus-visible { outline: 2px solid var(--stamp); outline-offset: 2px; }
+button, input, select { font: inherit; color: inherit; }
+* { scrollbar-color: var(--rule-strong) transparent; scrollbar-width: thin; }
+a { color: var(--stamp); text-underline-offset: 3px; }
+code, .mono { font-family: var(--mono); font-size: 12.5px; }
+
+/* top bar */
+.bar { display: flex; align-items: center; gap: 20px; padding: 12px 24px; border-bottom: 1px solid var(--rule); background: var(--sheet); }
+.brand { display: flex; align-items: baseline; gap: 10px; }
+.brand b { font-size: 17px; letter-spacing: -.01em; }
+.brand span { color: var(--ink-3); font-size: 13px; }
+.bar .meta { color: var(--ink-2); font-size: 13px; margin-left: auto; text-align: right; }
+.btn { display: inline-flex; align-items: center; gap: 8px; height: 32px; padding: 0 14px; border-radius: var(--r);
+  border: 1px solid var(--rule-strong); background: var(--sheet); cursor: pointer; transition: background .15s, border-color .15s; white-space: nowrap; }
+.btn:hover { background: #fff; border-color: var(--ink-2); }
+.btn:disabled { opacity: .45; cursor: default; background: var(--sheet); border-color: var(--rule); }
+.btn.primary { background: var(--stamp); border-color: var(--stamp); color: var(--stamp-ink); font-weight: 600; }
+.btn.primary:hover { background: #2234a6; }
+.btn.primary:disabled { background: var(--film); border-color: var(--rule-strong); color: var(--ink-2); opacity: 1; font-weight: 500; }
+.btn.small { height: 26px; padding: 0 10px; font-size: 12.5px; }
+.linkish { background: none; border: 0; padding: 0; color: var(--stamp); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; font-size: 13px; }
+.linkish:disabled { color: var(--ink-3); text-decoration: none; cursor: default; }
+
+.settings { padding: 12px 24px; border-bottom: 1px solid var(--rule); background: var(--sheet); display: none; gap: 16px; align-items: end; flex-wrap: wrap; }
+.settings.open { display: flex; }
+.field { display: grid; gap: 4px; font-size: 12.5px; color: var(--ink-2); }
+.field input { height: 32px; padding: 0 10px; border: 1px solid var(--rule-strong); border-radius: var(--r); background: #fff; color: var(--ink); }
+.field input.roots { width: min(560px, 70vw); font-family: var(--mono); font-size: 12.5px; }
+.field input.days { width: 90px; }
+.field-error { color: var(--fault); font-size: 12.5px; align-self: center; }
+
+/* layout */
+main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: start; gap: 20px; padding: 20px 24px 40px; max-width: 1600px; margin: 0 auto; }
+@media (max-width: 980px) { main { grid-template-columns: minmax(0, 1fr); } }
+
+/* the sheet */
+.sheet { background: var(--sheet); border: 1px solid var(--rule-strong); padding: 6px; }
+.sheet-inner { border: 1px solid var(--ink); position: relative; }
+#map { display: block; width: 100%; height: auto; }
+#map .blk { stroke: var(--ink); stroke-width: 1.5; }
+#map .parcel { stroke: var(--ink); stroke-width: .75; cursor: default; transition: fill-opacity .15s; }
+#map .parcel.pick { cursor: pointer; }
+#map .parcel.overlap { stroke-dasharray: 4 3; }
+#map .parcel.hot { stroke-width: 2; }
+#map .sel-ring { fill: var(--stamp-wash); stroke: var(--stamp); stroke-width: 2.5; pointer-events: none; }
+#map .hot-ring { fill: none; stroke: var(--ink); stroke-width: 2; pointer-events: none; }
+#map text { font-family: var(--sans); fill: var(--ink); pointer-events: none; }
+#map .code { font-size: 10.5px; fill: var(--ink-2); font-variant-numeric: tabular-nums; }
+#map .pname { font-size: 12px; font-weight: 600; }
+#map .psize { font-size: 11.5px; fill: var(--ink-2); }
+#map .bname { font-size: 13px; font-weight: 700; letter-spacing: .01em; }
+#map .bsize { font-size: 12px; fill: var(--ink-2); }
+#map .cleared-fill { fill: var(--sheet); }
+.titleblock { display: flex; border-top: 1px solid var(--ink); font-size: 12px; }
+.titleblock div { flex: 1; padding: 5px 10px; border-left: 1px solid var(--rule); display: grid; gap: 1px; }
+.titleblock div:first-child { border-left: 0; }
+.titleblock span:first-child { color: var(--ink-3); font-size: 11px; }
+.titleblock span:last-child { font-weight: 600; }
+.titleblock .scale { display: flex; align-items: center; gap: 6px; }
+.titleblock .scale i { display: inline-block; border: 1px solid var(--ink); background: repeating-linear-gradient(0deg, transparent 0 3px, var(--rule) 3px 4px); }
+.map-empty { display: grid; place-items: center; min-height: 380px; text-align: center; color: var(--ink-2); padding: 40px; }
+.map-empty h2 { font-size: 17px; color: var(--ink); margin: 0 0 6px; }
+.survey { width: min(380px, 80%); margin: 18px auto 0; }
+.track { height: 6px; background: var(--film); border: 1px solid var(--rule-strong); }
+.track i { display: block; height: 100%; background: var(--ink); width: 0; transition: width .25s ease-out; }
+.survey p { font-size: 12.5px; margin: 8px 0 0; color: var(--ink-2); }
+.skeleton { position: absolute; inset: 0; background:
+  repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--rule) calc(20% - 1px) 20%),
+  repeating-linear-gradient(0deg, transparent 0 calc(25% - 1px), var(--rule) calc(25% - 1px) 25%); opacity: .6; }
+
+/* side panel */
+aside { display: grid; gap: 16px; align-content: start; min-width: 0; }
+.panel { min-width: 0; }
+.panel { background: var(--sheet); border: 1px solid var(--rule-strong); padding: 16px; }
+.panel h2 { margin: 0 0 12px; font-size: 15px; letter-spacing: -.005em; }
+.total { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.total strong { font-size: 30px; line-height: 1.1; letter-spacing: -.02em; }
+.total span { color: var(--ink-2); }
+.sub { color: var(--ink-2); font-size: 12.5px; margin: 0 0 14px; }
+.ledger { display: grid; gap: 0; margin: 0; }
+.ledger .row { display: grid; grid-template-columns: 22px 1fr auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--rule); }
+.ledger .row:first-child { border-top: 0; }
+.ledger dt { font-size: 13.5px; }
+.ledger dt small { display: block; color: var(--ink-3); font-size: 12px; }
+.ledger dd { margin: 0; text-align: right; font-size: 13.5px; }
+.ledger dd .linkish { font-size: 12px; display: block; margin-left: auto; }
+.sw { width: 18px; height: 14px; border: 1px solid var(--ink); background: var(--sheet); }
+.sw.hatch { background: repeating-linear-gradient(45deg, var(--ink) 0 1px, transparent 1px 5px), var(--sheet); }
+.sw.keep { background: var(--ot); }
+.sw.open { background: var(--sheet); box-shadow: inset 0 0 0 2px var(--sheet), inset 0 0 0 3px var(--ink-2); }
+.sw.dash { border-style: dashed; background: var(--sheet); }
+.sw.sel { background: var(--stamp-wash); border: 2px solid var(--stamp); }
+.sw.cleared { background: var(--sheet); border-style: dotted; }
+.selbox { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--ink); display: grid; gap: 10px; }
+.selbox > * { min-width: 0; }
+.selbox .line { display: flex; justify-content: space-between; align-items: baseline; }
+.confirm { display: none; border: 1px solid var(--rule-strong); background: #fff; padding: 12px; font-size: 13px; }
+.confirm.open { display: block; }
+.confirm p { margin: 0 0 8px; }
+.confirm ul { margin: 0 0 10px; padding: 0; list-style: none; max-height: 160px; overflow: auto; }
+.confirm li span { white-space: nowrap; }
+.confirm li { display: flex; justify-content: space-between; gap: 12px; padding: 3px 0; border-top: 1px solid var(--rule); font-size: 12.5px; }
+.confirm li code { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.confirm .acts { display: flex; gap: 8px; }
+.freed { margin: 0; padding: 10px 12px; border: 1px solid var(--ink); background: var(--js); font-size: 13.5px; }
+.err { margin: 0; padding: 10px 12px; border: 1px solid var(--fault); color: var(--fault); background: #fbf1ee; font-size: 13px; }
+.log { max-height: 220px; overflow: auto; margin: 0; padding: 0; list-style: none; font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+.log li { padding: 2px 0; white-space: pre-wrap; word-break: break-all; }
+.log li.cmd { color: var(--ink); }
+details summary { cursor: pointer; font-weight: 600; font-size: 14px; list-style: none; display: flex; align-items: center; gap: 6px; }
+details summary::-webkit-details-marker { display: none; }
+details summary::before { content: ""; width: 12px; height: 12px; background: currentColor; transform: rotate(-90deg); transition: transform .15s ease-out;
+  -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+details[open] summary::before { transform: none; }
+details[open] summary { margin-bottom: 8px; }
+
+/* register */
+.register { min-width: 0; grid-column: 1 / -1; background: var(--sheet); border: 1px solid var(--rule-strong); }
+.reg-head { display: flex; align-items: end; gap: 16px; padding: 14px 16px 0; border-bottom: 1px solid var(--rule-strong); flex-wrap: wrap; }
+.reg-head h2 { margin: 0 0 12px; font-size: 15px; }
+.tabs { display: flex; gap: 2px; margin-right: auto; min-width: 0; max-width: 100%; overflow-x: auto; }
+.tab { border: 1px solid transparent; border-bottom: 0; background: none; padding: 8px 12px 9px; cursor: pointer; display: grid; gap: 5px; min-width: 92px; text-align: left; border-radius: var(--r) var(--r) 0 0; color: var(--ink-2); }
+.tab:hover { color: var(--ink); background: var(--film); }
+.tab[aria-selected="true"] { border-color: var(--rule-strong); background: var(--sheet); color: var(--ink); margin-bottom: -1px; font-weight: 600; }
+.tab .bytes { height: 4px; background: var(--rule); position: relative; }
+.tab .bytes i { position: absolute; inset: 0 auto 0 0; border-right: 1px solid var(--ink); }
+.tab small { font-weight: 400; color: var(--ink-3); font-size: 11.5px; }
+.filter { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; font-size: 13px; color: var(--ink-2); }
+.filter select { height: 30px; border: 1px solid var(--rule-strong); border-radius: var(--r); background: #fff; padding: 0 8px; color: var(--ink); }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--rule); vertical-align: middle; }
+th { font-size: 12px; font-weight: 600; color: var(--ink-2); background: var(--sheet); position: sticky; top: 0; }
+th button { background: none; border: 0; padding: 0; font-weight: 600; color: inherit; cursor: pointer; font-size: 12px; }
+th button[aria-sort]::after { content: ""; display: inline-block; width: 10px; height: 10px; margin-left: 4px; vertical-align: -1px;
+  background: currentColor; -webkit-mask: var(--chev) center / contain no-repeat; mask: var(--chev) center / contain no-repeat; }
+th button[aria-sort="ascending"]::after { transform: rotate(180deg); }
+td.num, th.num { text-align: right; white-space: nowrap; }
+td.code { color: var(--ink-2); font-size: 12.5px; white-space: nowrap; }
+td.path { max-width: 0; width: 38%; }
+td.path code { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--ink-2); }
+td.path .note { display: block; font-size: 12px; color: var(--ink-3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+tbody tr { transition: background .12s; }
+tbody tr.hot { background: #fff; }
+tbody tr.sel { background: var(--stamp-wash); }
+tbody tr.cleared td { color: var(--ink-3); }
+tbody tr.cleared .name { text-decoration: line-through; text-decoration-color: var(--rule-strong); }
+input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--stamp); margin: 0; cursor: pointer; }
+input[type="checkbox"]:disabled { cursor: default; }
+.name { font-weight: 600; }
+.name + small { color: var(--ink-3); margin-left: 8px; font-size: 12.5px; }
+.status { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; white-space: nowrap; }
+.status .sw { width: 14px; height: 11px; }
+.status.fault { color: var(--fault); }
+.byhand { font-size: 12px; }
+.empty-row td { text-align: center; color: var(--ink-2); padding: 28px; }
+.tablewrap { max-height: 70vh; overflow: auto; padding-bottom: 12px; }
+@media (max-width: 720px) {
+  .bar { flex-wrap: wrap; } .bar .meta { margin-left: 0; text-align: left; width: 100%; }
+  main { padding: 12px; } td.path, th.path, td.idle, th.idle { display: none; }
+  .status .label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  td .name + small { display: block; margin-left: 0; }
+  .titleblock { flex-wrap: wrap; } .titleblock div { flex: 1 0 33%; border-bottom: 1px solid var(--rule); }
+  .reg-head h2 { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="bar">
+  <div class="brand"><b>envopt</b><span>disk survey of <span id="host">this machine</span></span></div>
+  <div class="meta" id="meta">Starting survey…</div>
+  <button class="btn" id="settingsBtn" aria-expanded="false" aria-controls="settings">Scan settings</button>
+  <button class="btn" id="rescan">Rescan</button>
+</header>
+<form class="settings" id="settings">
+  <label class="field">Project folders to search (separate with ;)
+    <input class="roots" id="roots" spellcheck="false" autocomplete="off"></label>
+  <label class="field">Idle days before deps are stale
+    <input class="days" id="days" type="number" min="1" max="3650"></label>
+  <button class="btn primary" type="submit">Scan with these settings</button>
+  <span class="field-error" id="settingsErr" role="alert"></span>
+</form>
+
+<main>
+  <section class="sheet" aria-label="Disk map">
+    <div class="sheet-inner" id="sheet">
+      <div class="map-empty" id="mapEmpty">
+        <div class="skeleton" aria-hidden="true"></div>
+        <div style="position:relative">
+          <h2 id="emptyTitle">Surveying your toolchains</h2>
+          <div id="emptyBody">Asking each tool where it keeps its files, then measuring every folder.</div>
+          <div class="survey" id="survey"><div class="track"><i id="trackFill"></i></div><p id="surveyText">Looking for runtimes and caches…</p></div>
+        </div>
+      </div>
+      <svg id="map" role="img" aria-label="Disk map of runtimes, caches and project folders, grouped by language" hidden></svg>
+      <div class="titleblock" id="titleblock" hidden></div>
+    </div>
+  </section>
+
+  <aside>
+    <section class="panel" aria-labelledby="sumTitle">
+      <h2 id="sumTitle">Space you can take back</h2>
+      <div class="total"><strong id="reclaim">—</strong><span>reclaimable</span></div>
+      <p class="sub" id="reclaimSub">Measured across everything envopt found.</p>
+      <dl class="ledger" id="ledger"></dl>
+      <div class="selbox">
+        <div class="line"><span id="selCount">Nothing selected</span><strong id="selSize"></strong></div>
+        <button class="btn primary" id="clearBtn" disabled>Clear selected</button>
+        <div class="confirm" id="confirm" role="region" aria-label="Confirm removal">
+          <p id="confirmText"></p>
+          <ul id="confirmList"></ul>
+          <div class="acts"><button class="btn primary small" id="confirmYes">Delete</button><button class="btn small" id="confirmNo">Keep them</button></div>
+        </div>
+        <p class="freed" id="freed" hidden></p>
+        <p class="err" id="error" role="alert" hidden></p>
+      </div>
+    </section>
+    <section class="panel">
+      <details id="activity">
+        <summary>Activity</summary>
+        <ul class="log" id="log" aria-live="polite"></ul>
+      </details>
+    </section>
+  </aside>
+
+  <section class="register" aria-labelledby="regTitle">
+    <div class="reg-head">
+      <h2 id="regTitle">Land register</h2>
+      <div class="tabs" role="tablist" id="tabs"></div>
+      <label class="filter">Show
+        <select id="filter">
+          <option value="all">every parcel</option>
+          <option value="reclaim">what can go</option>
+          <option value="review">to review by hand</option>
+          <option value="keep">in use</option>
+        </select></label>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th style="width:36px"><input type="checkbox" id="selAll" aria-label="Select all removable parcels shown"></th>
+          <th class="code">Parcel</th>
+          <th><button data-sort="name">Holding</button></th>
+          <th>Status</th>
+          <th class="num"><button data-sort="size" aria-sort="descending">Size</button></th>
+          <th class="num idle"><button data-sort="idle">Idle</button></th>
+          <th class="path">Location</th>
+        </tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+const SVGNS = "http://www.w3.org/2000/svg";
+
+let token = (location.hash.match(/t=([\w-]+)/) || [])[1];
+if (token) { sessionStorage.setItem("envopt-token", token); history.replaceState(null, "", location.pathname); }
+token = token || sessionStorage.getItem("envopt-token") || "";
+
+const FAMILY = {
+  python: "py", "conda-env": "py", "conda-pkgs": "py", uv: "py", pip: "py", "poetry-artifacts": "py", "poetry-cache": "py", venv: "py",
+  node: "js", npm: "js", yarn: "js", pnpm: "js", bun: "js", deno: "js", node_modules: "js",
+  go: "go", "go-mod": "go", "go-build": "go",
+  rust: "rs", "cargo-registry": "rs", "cargo-git": "rs", "cargo-target": "rs",
+  "dotnet-sdk": "jv", nuget: "jv", maven: "jv", gradle: "jv",
+};
+const FAMILIES = [["py", "Python"], ["js", "JavaScript"], ["go", "Go"], ["rs", "Rust"], ["jv", ".NET & JVM"], ["ot", "Other"]];
+const FAMNAME = Object.fromEntries(FAMILIES);
+const STATUS = {
+  orphan: ["Leftover", "hatch"], redundant: ["Redundant", "hatch"], stale: ["Idle project", "hatch"],
+  overlap: ["Overlaps", "dash"], ok: ["In use", "keep"], system: ["System", "keep"],
+};
+const COMMAND = /^(uv|conda|nvm|fnm|pyenv|rustup|dotnet-core-uninstall|scoop|mise|asdf) /;
+function statusOf(it) {
+  if (it.kind === "cache" && it.status === "ok") return ["Re-downloadable", "open"];
+  return STATUS[it.status] || [it.status, "keep"];
+}
+
+let S = null;                 // last state from the server
+const selected = new Set();
+let scale = null, tab = "all", sortKey = "size", sortDir = -1, hotId = null, pollTimer = null, lastSig = "";
+
+function human(n) {
+  const u = ["B", "KB", "MB", "GB", "TB"]; let i = 0;
+  while (Math.abs(n) >= 1024 && i < u.length - 1) { n /= 1024; i++; }
+  return i === 0 ? `${n} B` : `${n.toFixed(n >= 100 ? 0 : 1)} ${u[i]}`;
+}
+function ago(ts) {
+  if (!ts) return "—";
+  const d = Math.floor((Date.now() / 1000 - ts) / 86400);
+  return d < 1 ? "today" : `${d} d`;
+}
+function esc(s) { return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
+function base(p) { return p.split(/[\\/]/).filter(Boolean).pop() || p; }
+function parent(p) { const a = p.split(/[\\/]/).filter(Boolean); return a[a.length - 2] || ""; }
+
+function fam(it) { return FAMILY[it.tool] || "ot"; }
+function title(it) {
+  const T = { python: "Python", node: "Node.js", go: "Go", rust: "Rust", "dotnet-sdk": ".NET SDK" };
+  if (it.kind === "runtime") return it.version ? `${T[it.tool] || it.tool} ${it.version}` : `${T[it.tool] || it.tool} remains`;
+  if (it.kind === "env") return `conda env ${base(it.path)}`;
+  if (it.kind === "cache") return `${it.tool} cache`;
+  return `${it.tool === "cargo-target" ? "target" : it.tool === "venv" ? base(it.path) : it.tool} · ${it.source || parent(it.path)}`;
+}
+function sourceLabel(it) {
+  if (it.kind === "runtime") return it.source + (it.active ? ", on PATH" : "");
+  if (it.kind === "env") return it.version ? `Python ${it.version}` : "";
+  if (it.kind === "cache") return it.status === "orphan" ? "old location" : "active";
+  return { node_modules: "npm deps", venv: "Python venv", "cargo-target": "Rust build" }[it.tool] || "";
+}
+const removable = (it) => !!it.fix && !it.cleared;
+const reclaimable = (it) => removable(it) && ["orphan", "redundant", "stale"].includes(it.status);
+function group(it) {
+  if (it.cleared) return "cleared";
+  if (reclaimable(it)) return "reclaim";
+  if (it.status === "overlap" || it.kind === "env") return "review";
+  return "keep";
+}
+
+/* parcel numbers: family prefix + rank by size, stable for one scan */
+let codes = {};
+function assignCodes(items) {
+  codes = {};
+  for (const [f] of FAMILIES) {
+    items.filter((i) => fam(i) === f).sort((a, b) => b.size - a.size)
+      .forEach((it, n) => { codes[it.id] = `${f.toUpperCase()}-${String(n + 1).padStart(2, "0")}`; });
+  }
+}
+
+/* ---------- squarified treemap ---------- */
+function worst(row, side) {
+  let sum = 0, max = 0, min = Infinity;
+  for (const r of row) { sum += r.a; max = Math.max(max, r.a); min = Math.min(min, r.a); }
+  return Math.max((side * side * max) / (sum * sum), (sum * sum) / (side * side * min));
+}
+function squarify(nodes, x, y, w, h) {
+  const total = nodes.reduce((s, n) => s + n.value, 0);
+  const out = [];
+  if (!total || w <= 0 || h <= 0) return out;
+  let rest = nodes.map((n) => ({ n, a: (n.value * w * h) / total }));
+  while (rest.length) {
+    const side = Math.min(w, h);
+    let row = [rest[0]], i = 1;
+    while (i < rest.length && worst([...row, rest[i]], side) <= worst(row, side)) { row.push(rest[i]); i++; }
+    rest = rest.slice(i);
+    const area = row.reduce((s, r) => s + r.a, 0), thick = area / side;
+    let off = 0;
+    for (const r of row) {
+      const len = r.a / thick;
+      out.push(w >= h ? { n: r.n, x, y: y + off, w: thick, h: len } : { n: r.n, x: x + off, y, w: len, h: thick });
+      off += len;
+    }
+    if (w >= h) { x += thick; w -= thick; } else { y += thick; h -= thick; }
+  }
+  return out;
+}
+
+function el(name, attrs, parentNode) {
+  const e = document.createElementNS(SVGNS, name);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parentNode) parentNode.appendChild(e);
+  return e;
+}
+
+function drawMap() {
+  const svg = $("map");
+  const items = S.items.filter((i) => i.size > 0 && i.status !== "system");
+  if (!items.length) return;
+  const W = Math.max(320, $("sheet").clientWidth - 2);
+  const H = Math.round(W < 600 ? W * 1.1 : Math.max(340, Math.min(620, W * 0.52)));
+  svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  svg.replaceChildren();
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: "hatch", width: 7, height: 7, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("line", { x1: 0, y1: 0, x2: 0, y2: 7, stroke: "#1f2a2a", "stroke-width": 1.1, "stroke-opacity": .55 }, pat);
+  const dots = el("pattern", { id: "dots", width: 6, height: 6, patternUnits: "userSpaceOnUse" }, defs);
+  el("circle", { cx: 3, cy: 3, r: .7, fill: "#8f9a94" }, dots);
+
+  const blocks = FAMILIES.map(([f, name]) => {
+    const its = items.filter((i) => fam(i) === f).sort((a, b) => b.size - a.size);
+    return { f, name, its, value: its.reduce((s, i) => s + i.size, 0) };
+  }).filter((b) => b.value > 0).sort((a, b) => b.value - a.value);
+
+  const css = getComputedStyle(document.documentElement);
+  // scale key: the side of a square holding a round number of bytes, like a sheet's scale bar
+  const perByte = (W * H) / blocks.reduce((s, b) => s + b.value, 0);
+  scale = null;
+  for (const [bytes, label] of [[100 * 2 ** 20, "100 MB"], [2 ** 30, "1 GB"], [10 * 2 ** 30, "10 GB"], [100 * 2 ** 30, "100 GB"]]) {
+    const side = Math.sqrt(bytes * perByte);
+    if (side >= 8 && side <= 40) { scale = { side: Math.round(side), label }; break; }
+  }
+  for (const b of squarify(blocks, 0, 0, W, H)) {
+    const g = el("g", {}, svg);
+    el("rect", { class: "blk", x: b.x, y: b.y, width: b.w, height: b.h, fill: css.getPropertyValue(`--${b.n.f}`) }, g);
+    const head = b.h > 60 && b.w > 90 ? 22 : 0;
+    if (head) {
+      const t = el("text", { class: "bname", x: b.x + 8, y: b.y + 16 }, g); t.textContent = b.n.name.toUpperCase();
+      if (b.w > 190) { const s = el("text", { class: "bsize", x: b.x + b.w - 8, y: b.y + 16, "text-anchor": "end" }, g); s.textContent = human(b.n.value); }
+    }
+    const pad = 3;
+    for (const p of squarify(b.n.its.map((it) => ({ it, value: it.size })), b.x + pad, b.y + head + pad, b.w - 2 * pad, b.h - head - 2 * pad)) {
+      const it = p.n.it;
+      const pg = el("g", { "data-id": it.id }, g);
+      const cls = ["parcel", removable(it) ? "pick" : "", it.status === "overlap" ? "overlap" : ""].join(" ");
+      el("rect", { class: cls, x: p.x, y: p.y, width: p.w, height: p.h, fill: css.getPropertyValue(`--${b.n.f}`) }, pg);
+      if (it.cleared) el("rect", { x: p.x + .5, y: p.y + .5, width: Math.max(0, p.w - 1), height: Math.max(0, p.h - 1), fill: "url(#dots)", class: "cleared-fill", "pointer-events": "none" }, pg);
+      else if (reclaimable(it)) el("rect", { x: p.x, y: p.y, width: p.w, height: p.h, fill: "url(#hatch)", "pointer-events": "none" }, pg);
+      if (p.w > 44 && p.h > 18) {
+        const c = el("text", { class: "code", x: p.x + 5, y: p.y + 13 }, pg); c.textContent = codes[it.id];
+      }
+      if (p.w > 96 && p.h > 46) {
+        const room = Math.floor((p.w - 12) / 7);
+        const name = title(it);
+        const label = el("text", { class: "pname", x: p.x + 5, y: p.y + 30 }, pg);
+        label.textContent = it.cleared ? "Cleared" : name.length > room ? name.slice(0, room - 1) + "…" : name;
+        const s = el("text", { class: "psize", x: p.x + 5, y: p.y + 45 }, pg); s.textContent = it.cleared ? human(it.size) + " freed" : human(it.size);
+      }
+      const tip = el("title", {}, pg); tip.textContent = `${codes[it.id]}  ${title(it)}  ${human(it.size)}\n${statusOf(it)[0]}${it.cleared ? " (cleared)" : ""}\n${it.path}`;
+    }
+  }
+  el("g", { id: "rings" }, svg);
+  svg.removeAttribute("hidden");
+  paintRings();
+}
+
+function rectOf(id) { return $("map").querySelector(`g[data-id="${id}"] rect.parcel`); }
+function paintRings() {
+  const rings = $("map").querySelector("#rings");
+  if (!rings) return;
+  rings.replaceChildren();
+  for (const id of selected) {
+    const r = rectOf(id); if (!r) continue;
+    el("rect", { class: "sel-ring", x: +r.getAttribute("x") + 1.5, y: +r.getAttribute("y") + 1.5,
+      width: Math.max(0, r.getAttribute("width") - 3), height: Math.max(0, r.getAttribute("height") - 3) }, rings);
+  }
+  if (hotId !== null) {
+    const r = rectOf(hotId);
+    if (r) el("rect", { class: "hot-ring", x: r.getAttribute("x"), y: r.getAttribute("y"), width: r.getAttribute("width"), height: r.getAttribute("height") }, rings);
+  }
+}
+
+function setHot(id) {
+  if (hotId === id) return;
+  document.querySelectorAll("tbody tr.hot").forEach((r) => r.classList.remove("hot"));
+  hotId = id;
+  if (id !== null) { const row = document.querySelector(`tbody tr[data-id="${id}"]`); if (row) row.classList.add("hot"); }
+  paintRings();
+}
+
+/* ---------- panel ---------- */
+function drawSummary() {
+  const items = S.items;
+  const sum = (f) => items.filter(f).reduce((s, i) => s + i.size, 0);
+  const cnt = (f) => items.filter(f).length;
+  const reclaim = sum(reclaimable);
+  $("reclaim").textContent = human(reclaim);
+  $("reclaimSub").textContent = `${cnt(reclaimable)} parcels hatched on the map. Sizes count hard-linked files in full, so the real gain can be smaller.`;
+  const rows = [
+    ["hatch", "Leftovers", "Caches at old locations, remains of uninstalls", (i) => removable(i) && i.status === "orphan"],
+    ["hatch", "Redundant runtimes", "An older patch or a second copy", (i) => removable(i) && i.status === "redundant"],
+    ["hatch", "Idle projects", `Dependency folders untouched for ${S.staleDays}+ days`, (i) => removable(i) && i.status === "stale"],
+    ["open", "Active caches", "Downloaded again when a tool needs them", (i) => removable(i) && i.kind === "cache" && i.status === "ok"],
+    ["dash", "To review by hand", "Overlapping runtimes and conda envs", (i) => !i.cleared && (i.status === "overlap" || i.kind === "env")],
+  ];
+  $("ledger").replaceChildren(...rows.map(([sw, label, hint, f], n) => {
+    const row = document.createElement("div"); row.className = "row";
+    const c = cnt(f);
+    row.innerHTML = `<span class="sw ${sw}" aria-hidden="true"></span><dt>${label}<small>${hint}</small></dt>` +
+      `<dd>${human(sum(f))}${n < 4 ? `<button class="linkish" data-pick="${n}" ${c ? "" : "disabled"}>${c ? `select ${c}` : "none"}</button>` : `<small style="display:block;color:var(--ink-3);font-size:12px">${c} items</small>`}</dd>`;
+    row.querySelector("[data-pick]")?.addEventListener("click", () => { items.filter(f).forEach((i) => selected.add(i.id)); refreshSelection(); });
+    return row;
+  }));
+  $("freed").hidden = !S.freed;
+  $("freed").textContent = `Freed ${human(S.freed)} this session, measured on disk.`;
+  $("error").hidden = !S.error;
+  $("error").textContent = S.error;
+}
+
+function refreshSelection() {
+  for (const id of [...selected]) { const it = S.items[id]; if (!it || !removable(it)) selected.delete(id); }
+  const sel = [...selected].map((id) => S.items[id]);
+  const size = sel.reduce((s, i) => s + i.size, 0);
+  $("selCount").textContent = sel.length ? `${sel.length} parcel${sel.length > 1 ? "s" : ""} selected` : "Nothing selected";
+  $("selSize").textContent = sel.length ? human(size) : "";
+  $("clearBtn").disabled = !sel.length || S.phase !== "idle";
+  $("clearBtn").textContent = sel.length ? `Clear ${sel.length} selected` : "Clear selected";
+  if (!sel.length) closeConfirm();
+  document.querySelectorAll("tbody tr[data-id]").forEach((row) => {
+    const on = selected.has(+row.dataset.id);
+    row.classList.toggle("sel", on);
+    const box = row.querySelector("input"); if (box) box.checked = on;
+  });
+  const shown = visibleRows().filter(removable);
+  $("selAll").checked = shown.length > 0 && shown.every((i) => selected.has(i.id));
+  $("selAll").disabled = !shown.length;
+  paintRings();
+}
+
+function actionOf(it) {
+  if (!it.fix) return it.hint;
+  return it.fix[0] === "<rmtree>" ? "delete folder" : it.fix.map((a) => (/\s/.test(a) ? `"${a}"` : a)).join(" ");
+}
+
+function openConfirm() {
+  const sel = [...selected].map((id) => S.items[id]);
+  const tools = sel.filter((i) => i.fix[0] !== "<rmtree>").length;
+  $("confirmText").textContent = `${sel.length} item${sel.length > 1 ? "s" : ""}, ${human(sel.reduce((s, i) => s + i.size, 0))}. ` +
+    `Folders are deleted for good, not moved to the trash.` + (tools ? ` ${tools} go through the tool's own uninstall or clean command.` : "") +
+    ` Caches come back on the next install; removed runtimes and project folders need reinstalling.`;
+  $("confirmList").replaceChildren(...sel.slice(0, 40).map((i) => {
+    const li = document.createElement("li");
+    li.innerHTML = `<code title="${esc(i.path)}">${esc(codes[i.id])} ${esc(i.path)}</code><span>${human(i.size)}</span>`;
+    return li;
+  }));
+  $("confirmYes").textContent = `Delete ${sel.length}`;
+  $("confirm").classList.add("open");
+  $("clearBtn").hidden = true;
+  $("confirmNo").focus();
+}
+function closeConfirm() { $("confirm").classList.remove("open"); $("clearBtn").hidden = false; }
+
+/* ---------- register ---------- */
+function visibleRows() {
+  if (!S) return [];
+  const filter = $("filter").value;
+  return S.items.filter((i) => (tab === "all" || fam(i) === tab) && (filter === "all" || group(i) === filter ||
+    (filter === "reclaim" && removable(i) && i.kind === "cache")));
+}
+function drawTabs() {
+  const total = S.items.reduce((s, i) => s + i.size, 0) || 1;
+  const fams = [["all", "All"], ...FAMILIES].filter(([f]) => f === "all" || S.items.some((i) => fam(i) === f));
+  if (!fams.some(([f]) => f === tab)) tab = "all";
+  $("tabs").replaceChildren(...fams.map(([f, name]) => {
+    const bytes = S.items.filter((i) => f === "all" || fam(i) === f).reduce((s, i) => s + i.size, 0);
+    const b = document.createElement("button");
+    b.className = "tab"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", String(f === tab));
+    b.innerHTML = `<span>${name} <small>${human(bytes)}</small></span><span class="bytes" aria-hidden="true"><i style="width:${(100 * bytes) / total}%;background:var(--${f === "all" ? "ink-3" : f})"></i></span>`;
+    b.addEventListener("click", () => { tab = f; drawTabs(); drawRows(); });
+    return b;
+  }));
+}
+function drawRows() {
+  const rows = visibleRows().sort((a, b) => {
+    const v = sortKey === "name" ? title(a).localeCompare(title(b)) : sortKey === "idle" ? (a.mtime || Infinity) - (b.mtime || Infinity) : a.size - b.size;
+    return v * sortDir;
+  });
+  const body = $("rows");
+  if (!rows.length) {
+    body.innerHTML = `<tr class="empty-row"><td colspan="7">${S.items.length ? "No parcels match this view. Try another tab or show every parcel." : "Nothing found yet."}</td></tr>`;
+    refreshSelection();
+    return;
+  }
+  body.replaceChildren(...rows.map((it) => {
+    const tr = document.createElement("tr");
+    tr.dataset.id = it.id;
+    if (it.cleared) tr.classList.add("cleared");
+    const [label, sw] = statusOf(it);
+    const st = it.failed ? `<span class="status fault">Removal failed</span>` : it.cleared ? `<span class="status"><span class="sw cleared"></span>Cleared</span>` :
+      `<span class="status"><span class="sw ${sw}"></span><span class="label">${label}</span>${it.users ? ` · ${it.users} venv${it.users > 1 ? "s" : ""}` : ""}</span>`;
+    const note = [it.note, !it.fix && it.hint ? `remove by hand: ${it.hint}` : ""].filter(Boolean).join(" · ");
+    const copy = !it.fix && COMMAND.test(it.hint || "") ? `<button class="linkish byhand" data-copy="${esc(it.hint)}">copy command</button>` : "";
+    tr.innerHTML =
+      `<td><input type="checkbox" aria-label="Select ${esc(title(it))}" ${removable(it) ? "" : "disabled"}></td>` +
+      `<td class="code">${esc(codes[it.id])}</td>` +
+      `<td><span class="name">${esc(title(it))}</span><small>${esc(sourceLabel(it))}</small></td>` +
+      `<td>${st}</td>` +
+      `<td class="num">${it.status === "system" ? "—" : human(it.size)}</td>` +
+      `<td class="num idle">${it.kind === "artifact" || it.kind === "env" ? ago(it.mtime) : "—"}</td>` +
+      `<td class="path"><code title="${esc(it.path)}">${esc(it.path)}</code>${note ? `<span class="note" title="${esc(note)}">${esc(note)}</span>` : ""}${copy}</td>`;
+    tr.querySelector("input").addEventListener("change", (e) => { e.target.checked ? selected.add(it.id) : selected.delete(it.id); refreshSelection(); });
+    tr.querySelector("[data-copy]")?.addEventListener("click", (e) => {
+      navigator.clipboard?.writeText(e.target.dataset.copy).then(() => { e.target.textContent = "copied"; setTimeout(() => (e.target.textContent = "copy command"), 1400); });
+    });
+    tr.addEventListener("mouseenter", () => setHot(it.id));
+    tr.addEventListener("mouseleave", () => setHot(null));
+    return tr;
+  }));
+  refreshSelection();
+}
+
+/* ---------- state ---------- */
+function drawProgress() {
+  const scanning = S.phase === "scan";
+  const hasMap = S.items.length && !scanning;
+  $("mapEmpty").hidden = hasMap;
+  $("map").toggleAttribute("hidden", !hasMap);
+  $("titleblock").hidden = !hasMap;
+  const [n, total] = S.progress;
+  if (scanning) {
+    $("emptyTitle").textContent = "Surveying your toolchains";
+    $("emptyBody").textContent = "Asking each tool where it keeps its files, then measuring every folder.";
+    $("survey").hidden = false;
+    $("trackFill").style.width = total ? `${(100 * n) / total}%` : "4%";
+    $("surveyText").textContent = total ? `Measured ${n} of ${total} folders` : (S.log[S.log.length - 1] || "Starting…");
+  } else if (!S.items.length) {
+    $("emptyTitle").textContent = S.error ? "The survey stopped" : "No toolchains found";
+    $("emptyBody").textContent = S.error ? "See the message on the right, then rescan." : "envopt found no runtimes, caches or project folders. Add project folders under Scan settings.";
+    $("survey").hidden = true;
+  }
+  const busy = S.phase !== "idle";
+  $("rescan").disabled = busy;
+  $("meta").textContent = S.demo && !busy ? "Demo data · nothing on this machine was scanned" : busy ? (scanning ? "Survey in progress…" : "Clearing…") :
+    S.scannedAt ? `Surveyed ${new Date(S.scannedAt * 1000).toLocaleString()} · ${S.roots.length ? S.roots.join("; ") : "no project folders"}` : "";
+  $("log").replaceChildren(...S.log.slice(-120).map((l) => { const li = document.createElement("li"); li.textContent = l; if (l.startsWith(">")) li.className = "cmd"; return li; }));
+}
+function drawTitleblock() {
+  const total = S.items.reduce((s, i) => s + i.size, 0);
+  const cell = (k, v) => `<div><span>${k}</span><span>${esc(v)}</span></div>`;
+  const scaleCell = scale ? `<div><span>Scale</span><span class="scale"><i style="width:${scale.side}px;height:${scale.side}px"></i>= ${scale.label}</span></div>` : "";
+  $("titleblock").innerHTML = cell("Sheet", (S.host || "local") + (S.demo ? " · demo data" : "")) + scaleCell + cell("Surveyed area", human(total)) +
+    cell("Parcels", S.items.length) + cell("Hatched", human(S.items.filter(reclaimable).reduce((s, i) => s + i.size, 0))) +
+    cell("Survey date", S.scannedAt ? new Date(S.scannedAt * 1000).toLocaleDateString() : "—") + cell("Surveyor", `envopt ${S.version}`);
+}
+
+async function api(path, body) {
+  const res = await fetch(path, body === undefined ? { headers: { "X-Envopt-Token": token } } :
+    { method: "POST", headers: { "X-Envopt-Token": token, "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  if (res.status === 403) throw new Error("This page lost its access key. Open the link printed by `envopt ui` again.");
+  const data = await res.json();
+  if (!res.ok && res.status !== 409) throw new Error(data.error || `HTTP ${res.status}`);
+  return data;
+}
+
+async function poll() {
+  clearTimeout(pollTimer);
+  try {
+    S = await api("/api/state");
+  } catch (e) {
+    $("error").hidden = false; $("error").textContent = e.message || "envopt is not running. Start it again with `envopt ui`.";
+    $("meta").textContent = "Disconnected";
+    pollTimer = setTimeout(poll, 4000);
+    return;
+  }
+  $("host").textContent = S.host || "this machine";
+  const sig = `${S.scannedAt}|${S.items.filter((i) => i.cleared || i.failed).map((i) => i.id).join(",")}|${S.phase}`;
+  drawProgress();
+  drawSummary();
+  if (sig !== lastSig) {
+    lastSig = sig;
+    assignCodes(S.items);
+    if (S.items.length && S.phase !== "scan") { drawMap(); drawTitleblock(); }
+    drawTabs();
+    drawRows();
+  }
+  refreshSelection();
+  if (document.activeElement !== $("roots") && document.activeElement !== $("days")) {
+    $("roots").value = S.roots.join("; ");
+    $("days").value = S.staleDays;
+  }
+  pollTimer = setTimeout(poll, S.phase === "idle" ? 15000 : 600);
+}
+
+/* ---------- events ---------- */
+$("map").addEventListener("mousemove", (e) => { const g = e.target.closest("g[data-id]"); setHot(g ? +g.dataset.id : null); });
+$("map").addEventListener("mouseleave", () => setHot(null));
+$("map").addEventListener("click", (e) => {
+  const g = e.target.closest("g[data-id]"); if (!g) return;
+  const id = +g.dataset.id, it = S.items[id];
+  if (removable(it)) { selected.has(id) ? selected.delete(id) : selected.add(id); refreshSelection(); }
+  const row = document.querySelector(`tbody tr[data-id="${id}"]`);
+  if (!row) { tab = "all"; $("filter").value = "all"; drawTabs(); drawRows(); }
+  document.querySelector(`tbody tr[data-id="${id}"]`)?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+});
+$("selAll").addEventListener("change", (e) => {
+  for (const it of visibleRows().filter(removable)) e.target.checked ? selected.add(it.id) : selected.delete(it.id);
+  refreshSelection();
+});
+document.querySelectorAll("th button[data-sort]").forEach((b) => b.addEventListener("click", () => {
+  const k = b.dataset.sort;
+  sortDir = sortKey === k ? -sortDir : (k === "name" ? 1 : -1);
+  sortKey = k;
+  document.querySelectorAll("th button[data-sort]").forEach((o) => o.removeAttribute("aria-sort"));
+  b.setAttribute("aria-sort", sortDir < 0 ? "descending" : "ascending");
+  drawRows();
+}));
+$("filter").addEventListener("change", drawRows);
+$("clearBtn").addEventListener("click", openConfirm);
+$("confirmNo").addEventListener("click", () => { closeConfirm(); $("clearBtn").focus(); });
+$("confirmYes").addEventListener("click", async () => {
+  const ids = [...selected];
+  closeConfirm();
+  selected.clear();
+  try { await api("/api/clean", { ids }); $("activity").open = true; } catch (e) { $("error").hidden = false; $("error").textContent = e.message; }
+  poll();
+});
+$("rescan").addEventListener("click", async () => {
+  try { await api("/api/scan", {}); } catch (e) { $("error").hidden = false; $("error").textContent = e.message; }
+  selected.clear(); poll();
+});
+$("settingsBtn").addEventListener("click", () => {
+  const open = !$("settings").classList.contains("open");
+  $("settings").classList.toggle("open", open);
+  $("settingsBtn").setAttribute("aria-expanded", String(open));
+  if (open) $("roots").focus();
+});
+$("settings").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const roots = $("roots").value.split(";").map((s) => s.trim()).filter(Boolean);
+  try {
+    await api("/api/scan", { roots, staleDays: parseInt($("days").value, 10) });
+    $("settingsErr").textContent = "";
+    $("settings").classList.remove("open"); $("settingsBtn").setAttribute("aria-expanded", "false");
+    selected.clear(); poll();
+  } catch (err) { $("settingsErr").textContent = err.message; }
+});
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && $("confirm").classList.contains("open")) { closeConfirm(); $("clearBtn").focus(); } });
+let resizeTimer;
+window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(() => S && S.items.length && S.phase !== "scan" && drawMap(), 120); });
+poll();
+</script>
+</body>
+</html>

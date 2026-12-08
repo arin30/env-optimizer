@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+        python: ["3.9", "3.13"]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install pytest
+      - run: python -m pytest -q
+      # Real scan of the runner, which ships several Pythons, Node, Go and Rust: must finish without errors
+      - run: python -m envopt scan --roots .
+      - run: python -m envopt scan --roots . --json > scan.json
+      - run: python -m envopt clean --orphans --stale --roots .
+      - name: Package builds and installs
+        run: |
+          python -m pip install build
+          python -m build
+          python -m pip install dist/*.whl
+          envopt --version
+        shell: bash
