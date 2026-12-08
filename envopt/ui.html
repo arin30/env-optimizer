@@ -93,7 +93,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 320px; align-items: 
 .map-empty h2 { font-size: 17px; color: var(--ink); margin: 0 0 6px; }
 .survey { width: min(380px, 80%); margin: 18px auto 0; }
 .track { height: 6px; background: var(--film); border: 1px solid var(--rule-strong); }
-.track i { display: block; height: 100%; background: var(--ink); width: 0; transition: width .25s ease-out; }
+.track i { display: block; height: 100%; background: var(--ink); transform-origin: left; transform: scaleX(0); transition: transform .25s ease-out; }
 .survey p { font-size: 12.5px; margin: 8px 0 0; color: var(--ink-2); }
 .skeleton { position: absolute; inset: 0; background:
   repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), var(--rule) calc(20% - 1px) 20%),
@@ -625,7 +625,7 @@ function drawProgress() {
     $("emptyTitle").textContent = "Surveying your toolchains";
     $("emptyBody").textContent = "Asking each tool where it keeps its files, then measuring every folder.";
     $("survey").hidden = false;
-    $("trackFill").style.width = total ? `${(100 * n) / total}%` : "4%";
+    $("trackFill").style.transform = `scaleX(${total ? n / total : 0.04})`;
     $("surveyText").textContent = total ? `Measured ${n} of ${total} folders` : (S.log[S.log.length - 1] || "Starting…");
   } else if (!S.items.length) {
     $("emptyTitle").textContent = S.error ? "The survey stopped" : "No toolchains found";
